@@ -161,6 +161,13 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 [data-ray=listening] .wv{opacity:.7}[data-ray=listening] .wv i{animation:bar 1.8s ease-in-out infinite}
 [data-hear] .wv i{animation-duration:.5s!important;opacity:1}
 [data-ray=speaking] .wv{opacity:1}[data-ray=speaking] .wv i{animation:bar .7s ease-in-out infinite}
+.cmdrow{display:flex;gap:8px;align-items:center}
+.sc{display:flex;flex-wrap:wrap;gap:8px}.sc button{padding:8px 13px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--mu)}
+.bar{height:8px;border-radius:99px;background:var(--s2);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--v),var(--c));border-radius:99px}
+.bd{display:inline-block;padding:7px 12px;border-radius:99px;border:1px solid var(--line);font-size:13px;margin:4px 6px 0 0}
+.msg pre{background:#060818;border:1px solid var(--line);border-radius:12px;padding:10px;overflow-x:auto;margin:6px 0;font-size:13px}
+.msg code{font-family:ui-monospace,monospace;font-size:13px}.msg :not(pre)>code{background:#060818;padding:2px 6px;border-radius:6px}
+.row.new{animation:pop .3s ease-out}@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -174,6 +181,7 @@ input[type=range]{width:100%;accent-color:var(--ac)}
   <div id="lmsg"></div>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad"></div>
+  <small style="color:var(--mu);opacity:.7">Version 7 · all features</small>
 </section>
 
 <div id="app">
@@ -223,14 +231,14 @@ async function key(k){
 }
 $('#pad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','<'].map(k=>k===''?'<button class="ghost" tabindex="-1"></button>':`<button data-k="${k}" aria-label="${k==='<'?'Delete':k}">${k==='<'?'⌫':k}</button>`).join('');
 $('#pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
-function unlock(){$('#lock').style.display='none';$('#app').classList.add('show');applyAccent();if(!st.chat.length){add('ray','Hey Sam 👋 It’s Ray! This is our space, just yours and mine. Nobody gets in without your passcode 🔒\n\nI’d love to get to know you properly. I’ll ask one question at a time, and you can say “skip” or “pause” anytime 😊');askNext(true)}renderAll();}
+function unlock(){$('#lock').style.display='none';$('#app').classList.add('show');applyAccent();if(!st.chat.length){add('ray','Hey Sam 👋 It’s Ray! This is our space, just yours and mine. Nobody gets in without your passcode 🔒\n\nI’d love to get to know you properly. I’ll ask one question at a time, and you can say “skip” or “pause” anytime 😊');askNext(true)}renderAll();home();}
 function lockNow(){if(cl.on)endCall();closeAll();$('#app').classList.remove('show');$('#lock').style.display='flex';resetLock()}
 
 /* ---------- chat ---------- */
 const time=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 function add(w,t,x){st.chat.push(Object.assign({w,t,ts:Date.now()},x));save()}
-function bubble(m){return `<div class="row ${m.w}">${m.w==='ray'?'<img class="av" src="ray.jpg" alt="">':''}<div><div class="msg">${m.img?`<img class="pic" src="${m.img}" alt="Your picture">`:''}${m.a?`<audio controls src="${m.a}"></audio>`:''}${esc(m.t||'')}</div><div class="t" ${m.w==='me'?'style="text-align:right"':''}>${time(m.ts)}</div></div></div>`}
-function renderAll(){const l=$('#log');l.innerHTML=st.chat.map(bubble).join('');l.scrollTop=l.scrollHeight}
+function bubble(m){return `<div class="row ${m.w}">${m.w==='ray'?'<img class="av" src="ray.jpg" alt="">':''}<div><div class="msg">${m.img?`<img class="pic" src="${m.img}" alt="Your picture">`:''}${m.a?`<audio controls src="${m.a}"></audio>`:''}${fmt(m.t||'')}</div><div class="t" ${m.w==='me'?'style="text-align:right"':''}>${time(m.ts)}</div></div></div>`}
+function renderAll(){const l=$('#log');l.innerHTML=st.chat.map(bubble).join('');const r=l.querySelectorAll('.row');if(r.length)r[r.length-1].classList.add('new');l.scrollTop=l.scrollHeight}
 function typing(on){const l=$('#log'),old=$('#ty');if(old)old.remove();setRay(on?'thinking':'idle');if(on){l.insertAdjacentHTML('beforeend','<div class="row ray typing" id="ty"><img class="av" src="ray.jpg" alt=""><div class="msg"><i></i><i></i><i></i></div></div>');l.scrollTop=l.scrollHeight}}
 $('#f').onsubmit=e=>{e.preventDefault();const t=$('#in').value.trim();if(!t)return;$('#in').value='';$('#in').style.height='auto';add('me',t);renderAll();if(!st.ob.on&&quickEv(t))return;if(st.ob.on&&!/\?\s*$/.test(t))obAnswer(t);else reply(t).then(()=>{const q=QS[st.ob.i];if(st.ob.on&&q)setTimeout(()=>say2('Back to my question 😄 '+q[1]),700)})};
 $('#in').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'};
@@ -262,6 +270,7 @@ function go(n){closeAll();
   if(n==='Lock now')return lockNow();
   if(n==='New chat'){if(confirm('Start a fresh chat? The current one will be cleared.')){st.chat=[];save();add('ray','Fresh start. What’s on your mind?');renderAll()}return}
   if(n==='Home')return home();
+  if(n==='Chat'){return}
   if(n==='Virtual School')return school();
   if(n==='Calendar')return calendar();
   if(n==='Call Ray')return startCall();
@@ -467,25 +476,66 @@ setInterval(()=>{
   });
   if(ch)renderAll();
 },20000);
+const CMDS=['Teach me electricity','Start a focus session','Organise today’s tasks','Show my calendar'];
+function fmt(t){
+  return esc(t).replace(/```(?:\w+)?\n?([\s\S]*?)```/g,'<pre><code>$1</code></pre>').replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+}
+function command(raw){
+  const t=raw.trim();if(!t)return;
+  const x=t.toLowerCase(),me=()=>{P.classList.remove('on');add('me',t);renderAll()};
+  let m;
+  if(/^remind me/.test(x)){me();return quickEv(t)}
+  if(m=x.match(/^(?:teach me|explain|learn|study|help me learn)\s+(.+)/)){const tp=m[1].replace(/\b\w/g,c=>c.toUpperCase());return startClass(tp,'Beginner','lesson',m[1])}
+  if(/\b(focus|deep work|pomodoro)\b/.test(x))return focus();
+  if(/(organi[sz]e|plan).*(tasks?|day)/.test(x)){const o=st.tasks.filter(k=>!k.d).map(k=>k.t),q='Organise my tasks for today into a simple plan with a sensible order. My open tasks: '+(o.join('; ')||'none yet')+'.';me();return reply(q)}
+  if(/memory house|presentation|slides|powerpoint|\bprojects?\b/.test(x)){me();return say2('That one is on my roadmap 🛠️ Projects, files and presentations come after Memory and the Creative Studio. Want to start with something that works today, like a lesson or a focus session?')}
+  if(/\b(calendar|schedule|events?|agenda)\b/.test(x))return calendar();
+  if(/\b(tasks?|to-?do)\b/.test(x))return lister('Tasks','tasks','Add a task or thought');
+  if(/\bnotes?\b/.test(x))return lister('Notes','notes','Write a note');
+  if(/\b(memory|memories|profile)\b/.test(x))return profile();
+  if(/\b(school|lesson|quiz|study)\b/.test(x))return school();
+  if(/^(search|find)\b/.test(x)){search();const i=$('#si');i.value=t.replace(/^(search|find)( for| my| through)*\s*/i,'');i.oninput({target:i});return}
+  if(/\bcall\b/.test(x))return startCall();
+  if(/\bsettings?\b/.test(x))return settings();
+  me();reply(t);
+}
 function home(){
-  const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening',k=iso(new Date());
-  const ev=st.ev.filter(e=>e.d===k).sort((a,b)=>(a.h||'').localeCompare(b.h||'')),tk=st.tasks.filter(t=>!t.d);
-  panel('Home',`<div class="card" style="display:flex;gap:14px;align-items:center"><div class="rv"><img class="av" src="ray.jpg" alt=""></div><div><h4>${g}, Sam 👋</h4><p>${new Date().toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})}</p></div></div>
-  <div class="card"><h4>Today</h4>${ev.length?ev.map(e=>`<p>${e.h||'All day'} · ${esc(e.t)}</p>`).join(''):'<p>Nothing scheduled.</p>'}</div>
-  <div class="card"><h4>Open tasks · ${tk.length}</h4>${tk.slice(0,4).map(t=>`<p>• ${esc(t.t)}</p>`).join('')||'<p>All clear.</p>'}</div>
+  const now=new Date(),h=now.getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening',k=iso(now);
+  const up=st.ev.filter(e=>e.d>=k).sort((a,b)=>(a.d+(a.h||'')).localeCompare(b.d+(b.h||''))).slice(0,3);
+  const open=st.tasks.filter(t=>!t.d),done=st.tasks.length-open.length,pct=st.tasks.length?Math.round(done/st.tasks.length*100):0;
+  const top=Object.entries(st.sch.subs).sort((a,b)=>b[1]-a[1])[0],sn=streak(),pr=Object.keys(st.prof).filter(q=>st.prof[q]).length;
+  const badges=[[st.chat.some(m=>m.w==='me'),'💬 First chat'],[sn>=3,'🔥 3-day streak'],[done>=5,'✅ 5 tasks done'],[!!top,'🎓 First lesson'],[st.ev.length>0,'📅 Planner']].filter(b=>b[0]).map(b=>`<span class="bd">${b[1]}</span>`).join('');
+  const cont=st.sch.mode?`<div class="card"><h4>Continue your ${esc(st.sch.mode.sub)} class</h4><p>Ray is waiting with your next question.</p></div><button class="btn p" data-go="Chat">Back to class</button>`:(st.ob.on&&pr<QS.length?`<div class="card"><h4>Finish getting to know Ray</h4><p>${pr} of ${QS.length} questions answered.</p></div><button class="btn p" data-go="Chat">Continue the interview</button>`:'');
+  panel('Home',`<div class="card" style="display:flex;gap:14px;align-items:center"><div class="rv"><img class="av" src="ray.jpg" alt=""></div><div><h4>${g}, Sam 👋</h4><p>${now.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})}</p></div></div>
+  <div class="cmdrow"><input class="field" id="cmd" placeholder="Ask Ray or say what you need…" maxlength="200"><button class="send" id="cg" aria-label="Go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  <div class="sc">${CMDS.map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>
+  ${cont}
+  <div class="card"><h4>Coming up</h4>${up.length?up.map(e=>`<p>${e.d===k?'Today':new Date(e.d+'T00:00').toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})} · ${e.h||'All day'} · ${esc(e.t)}</p>`).join(''):'<p>Nothing planned yet. Tell Ray “remind me to call mum tomorrow at 5pm” and it appears here.</p>'}</div>
+  <div class="card"><h4>Tasks · ${open.length} open</h4><div class="bar"><i style="width:${pct}%"></i></div><p>${st.tasks.length?done+' of '+st.tasks.length+' done':'No tasks yet. Add your first one from Tasks.'}</p></div>
+  <div class="card"><h4>Learning · 🔥 ${sn} day streak</h4><p>${top?'Most studied: '+esc(top[0])+' ('+top[1]+' sessions)':'Pick a subject in Virtual School and Ray will teach you.'}</p></div>
   <div class="card" id="pl"><h4>Ray’s Pulse</h4><p>A short note from Ray about your day.</p></div>
-  <button class="btn p" id="pb2">Get my Pulse</button>
-  <div style="display:flex;gap:10px"><button class="btn" data-go="Calendar">Calendar</button><button class="btn" data-go="Tasks">Tasks</button><button class="btn" data-go="Focus Room">Focus</button></div>`);
-  $('#pbody').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
+  <button class="btn" id="pb2">Get my Pulse</button>
+  <div class="card"><h4>Achievements</h4>${badges||'<p>Chat with Ray, finish a task or start a lesson to earn your first badge.</p>'}</div>
+  <h4 style="font:600 16px var(--serif)">Quick access</h4>
+  <div class="sc">${['Chat','Calendar','Tasks','Notes','Focus Room','Virtual School','Memory & profile'].map(n=>`<button data-go="${n}">${n}</button>`).join('')}</div>`);
+  const run=()=>{const v=$('#cmd').value;if(v.trim())command(v)};
+  $('#pbody').onclick=e=>{
+    const b=e.target.closest('[data-go]'),c=e.target.closest('[data-c]');
+    if(b){if(b.dataset.go==='Chat')P.classList.remove('on');else go(b.dataset.go)}
+    else if(c)command(c.dataset.c);
+    else if(e.target.closest('#cg'))run();
+  };
+  $('#cmd').onkeydown=e=>{if(e.key==='Enter')run()};
   $('#pb2').onclick=async()=>{
-    $('#pl').innerHTML='<h4>Ray’s Pulse</h4><p>Thinking…</p>';
-    const info='Events today: '+(ev.map(e=>(e.h||'')+' '+e.t).join('; ')||'none')+'. Open tasks: '+(tk.slice(0,5).map(t=>t.t).join('; ')||'none')+'.';
+    $('#pl').innerHTML='<h4>Ray’s Pulse</h4><p>Thinking…</p>';setRay('thinking');
+    const info='Events coming up: '+(up.map(e=>(e.h||'')+' '+e.t).join('; ')||'none')+'. Open tasks: '+(open.slice(0,5).map(t=>t.t).join('; ')||'none')+'.';
     let r=null;
     if(CF.url){try{r=(await api('/chat',{messages:[{role:'user',content:'Write my daily Pulse in 3 short friendly sentences with one useful suggestion. '+info}],settings:st.set,profile:st.prof})).reply}catch(e){r=null}}
-    if(!r)r='Today you have '+ev.length+' event(s) and '+tk.length+' open task(s). Pick one priority and start with it 💪';
-    $('#pl').innerHTML='<h4>Ray’s Pulse</h4><p>'+esc(out(r))+'</p>';
+    if(!r)r='You have '+up.length+' upcoming event(s) and '+open.length+' open task(s). Pick one priority and start with it 💪';
+    setRay('idle');$('#pl').innerHTML='<h4>Ray’s Pulse</h4><p>'+esc(out(r))+'</p>';
   };
 }
+
 /* ---------- call voice (male preference) ---------- */
 let voices=[];
 const loadVoices=()=>{voices=ss?ss.getVoices().filter(v=>/^en/i.test(v.lang)):[]};
@@ -500,7 +550,7 @@ function listen(){
     const t=[...e.results].map(x=>x[0].transcript).join('');setCap('You: '+t);document.body.dataset.hear=1;clearTimeout(cl.ht);cl.ht=setTimeout(()=>delete document.body.dataset.hear,700);
     if(e.results[e.results.length-1].isFinal){cl.busy=2;setRay('thinking');add('me','🎙 '+t);renderAll();const a=await getReply(t,1);if(!cl.on)return;add('ray',a);renderAll();say(a)}
   };
-  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){setCap('I can’t use the microphone. Allow it for this site in your browser settings.');cl.mute=1;$('#cm').textContent='Unmute'}};
+  r.onerror=e=>{if(e.error==='network'){setCap('Voice needs a working internet connection. Check your network, then tap Unmute to try again.');cl.mute=1;$('#cm').textContent='Unmute';setRay('idle')}if(e.error==='not-allowed'||e.error==='service-not-allowed'){setCap('I can’t use the microphone. Allow it for this site in your browser settings.');cl.mute=1;$('#cm').textContent='Unmute'}};
   r.onend=()=>{if(cl.on&&!cl.busy&&!cl.mute)setTimeout(listen,250)};
   try{r.start()}catch(e){}
 }
@@ -519,6 +569,7 @@ function say(t){
       ss.speak(u);
     });
   },150);
+  setTimeout(()=>{if(cl.on&&cl.sid===id&&cl.busy===1&&!ss.speaking){cl.busy=0;listen()}},4500);
 }
 $('#cv').onclick=()=>{
   loadVoices();if(!voices.length){setCap('No English voices found on this phone.');return}
