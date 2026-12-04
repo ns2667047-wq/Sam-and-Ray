@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<title>Sam&Ray</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05060f;--s1:#0c0f26;--s2:#141838;--line:rgba(150,160,255,.16);--tx:#eceeff;--mu:#8e95c8;--v:#8b5cf6;--b:#3b82f6;--c:#22d3ee;--ac:var(--v);
+--serif:'Fraunces',Georgia,serif;--sans:'Manrope',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:var(--sans);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.sky{position:fixed;inset:0;z-index:0;background:radial-gradient(60% 40% at 15% 0%,rgba(139,92,246,.22),transparent 70%),radial-gradient(55% 40% at 100% 100%,rgba(59,130,246,.2),transparent 70%),var(--bg)}
+#lock,#app{position:fixed;inset:0;z-index:1;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+/* lock */
+#lock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:20;background:var(--bg)}
+#lock .sky{position:absolute}
+#lock>*{position:relative}
+.logo{width:112px;height:112px;border-radius:30px;box-shadow:0 0 60px rgba(139,92,246,.45);animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+#lock h1{font:600 28px var(--serif);letter-spacing:.2px}
+#lmsg{color:var(--mu);font-size:14px;height:20px}
+.dots{display:flex;gap:16px;margin:6px 0 10px}
+.dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--mu);transition:.2s}
+.dots i.on{background:var(--c);border-color:var(--c);box-shadow:0 0 14px var(--c)}
+.dots.bad{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+.pad button{height:72px;border-radius:50%;background:rgba(20,24,56,.7);border:1px solid var(--line);font:500 24px var(--sans);transition:.15s}
+.pad button:active{background:var(--s2);transform:scale(.94)}
+.pad .ghost{visibility:hidden}
+/* app */
+#app{display:none;flex-direction:column}
+#app.show{display:flex}
+header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line);background:rgba(5,6,15,.7);backdrop-filter:blur(14px)}
+.ib{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(20,24,56,.5)}
+.ib svg{width:22px;height:22px;stroke:var(--tx);fill:none;stroke-width:1.8;stroke-linecap:round}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:42px;height:42px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px var(--c),0 0 18px rgba(34,211,238,.45)}
+.who b{font:600 17px var(--serif);display:block}
+.who small{color:var(--c);font-size:12px}
+main{position:relative;z-index:1;flex:1;overflow-y:auto;padding:18px 14px 8px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.row{display:flex;gap:8px;align-items:flex-end;max-width:100%}
+.row.me{justify-content:flex-end}
+.row .av{width:30px;height:30px;box-shadow:0 0 0 1px var(--c)}
+.msg{max-width:80%;padding:11px 15px;border-radius:20px;line-height:1.5;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ray .msg{background:var(--s2);border:1px solid var(--line);border-bottom-left-radius:6px}
+.me .msg{background:linear-gradient(135deg,var(--v),var(--b));border-bottom-right-radius:6px}
+.t{font-size:11px;color:var(--mu);margin-top:3px}
+.typing .msg{display:flex;gap:5px;padding:15px 17px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--c);animation:bl 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-4px)}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 14px;z-index:1;scrollbar-width:none}
+.chips button{white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--mu);font-size:13px}
+.chips button.on{color:var(--tx);border-color:var(--ac);background:rgba(139,92,246,.18)}
+form{position:relative;z-index:2;display:flex;gap:10px;align-items:flex-end;padding:8px 12px 12px}
+textarea{flex:1;resize:none;max-height:120px;border-radius:22px;border:1px solid var(--line);background:var(--s1);color:var(--tx);padding:13px 16px;font:15px var(--sans)}
+.send{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--v),var(--b));display:grid;place-items:center;box-shadow:0 0 22px rgba(139,92,246,.5)}
+.send svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* drawers */
+.scrim{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.dr{position:fixed;top:0;bottom:0;z-index:6;width:min(84vw,320px);background:rgba(10,12,30,.96);backdrop-filter:blur(18px);padding:calc(env(safe-area-inset-top) + 16px) 14px 16px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#L{left:0;transform:translateX(-102%);border-right:1px solid var(--line)}
+#R{right:0;transform:translateX(102%);border-left:1px solid var(--line)}
+.dr.on{transform:none}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 6px 14px}
+.brand img{width:44px;height:44px;border-radius:12px}
+.brand b{font:600 20px var(--serif)}
+.dr h3{font:600 12px var(--sans);color:var(--mu);margin:14px 8px 4px}
+.it{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;text-align:left;width:100%;font-size:15px}
+.it:hover,.it.cur{background:rgba(139,92,246,.14)}
+.it span{width:22px;text-align:center;font-size:17px}
+.it em{margin-left:auto;font-style:normal;font-size:11px;color:var(--mu)}
+.tg{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:14px;border:1px solid var(--line);margin:4px 0;font-size:14px;width:100%;text-align:left}
+.tg small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
+.sw{width:42px;height:24px;border-radius:99px;background:var(--s2);position:relative;flex:none;margin-left:10px}
+.sw:after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mu);transition:.2s}
+.on>.sw{background:var(--ac)}.on>.sw:after{left:21px;background:#fff}
+/* panels */
+.panel{position:fixed;inset:0;z-index:8;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.panel.on{display:flex}
+.panel .top{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--line)}
+.panel .top h2{font:600 20px var(--serif)}
+.panel .body{flex:1;overflow-y:auto;padding:18px 16px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:14px}
+.card{border:1px solid var(--line);border-radius:20px;padding:16px;background:var(--s1)}
+.card p{color:var(--mu);font-size:14px;line-height:1.55}
+.card h4{font:600 16px var(--serif);margin-bottom:6px}
+.field{width:100%;border-radius:14px;border:1px solid var(--line);background:var(--s2);color:var(--tx);padding:12px 14px;font:15px var(--sans)}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.rl{display:flex;justify-content:space-between;color:var(--mu);font-size:12px}
+.sw3{display:flex;gap:12px}
+.sw3 button{width:44px;height:44px;border-radius:50%;border:2px solid transparent}
+.sw3 button.on{border-color:#fff}
+.btn{padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--s2);font-size:14px;width:100%}
+.btn.p{background:linear-gradient(135deg,var(--v),var(--b));border:0}
+.task{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--s1)}
+.task.d span{text-decoration:line-through;color:var(--mu)}
+.task button:first-child{width:24px;height:24px;border-radius:8px;border:1.5px solid var(--mu);flex:none}
+.task.d button:first-child{background:var(--c);border-color:var(--c)}
+.task button:last-child{margin-left:auto;color:var(--mu)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+
+<section id="lock">
+  <div class="sky"></div>
+  <img class="logo" src="logo.png" alt="Sam&Ray logo">
+  <h1>Sam&amp;Ray</h1>
+  <div id="lmsg"></div>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad"></div>
+</section>
+
+<div id="app">
+  <header>
+    <button class="ib" id="oL" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button>
+    <div class="who"><img class="av" src="ray.jpg" alt="Ray"><div><b>Ray</b><small id="stat">here with you</small></div></div>
+    <button class="ib" id="oR" aria-label="Open Ray’s space"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></button>
+  </header>
+  <main id="log"></main>
+  <div class="chips" id="chips"></div>
+  <form id="f">
+    <textarea id="in" rows="1" placeholder="Talk to Ray…" aria-label="Message"></textarea>
+    <button class="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+</div>
+
+<div class="scrim" id="sc"></div>
+<nav class="dr" id="L" aria-label="Menu"></nav>
+<aside class="dr" id="R" aria-label="Ray’s space"></aside>
+
+<section class="panel" id="P"><div class="top"><button class="ib" id="pb" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="pt"></h2></div><div class="body" id="pbody"></div></section>
+
+<script>
+// Set this to your Cloudflare Worker URL later so Ray can use a real model.
+// Until then, Ray answers with simple built-in replies.
+const RAY_API_URL='';
+
+const $=s=>document.querySelector(s);
+const S={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const st={chat:S.get('sr_chat',[]),tasks:S.get('sr_tasks',[]),set:S.get('sr_set',{direct:50,accent:'#8b5cf6',listen:false,disagree:false,mood:''})};
+const save=()=>{S.set('sr_chat',st.chat);S.set('sr_tasks',st.tasks);S.set('sr_set',st.set)};
+
+/* ---------- lock ---------- */
+let pin='',first='',hashStored=S.get('sr_pin',null);
+async function hash(p){if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sr:'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}return btoa('sr:'+p)}
+function lmsg(t){$('#lmsg').textContent=t}
+function drawDots(){document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i<pin.length))}
+function resetLock(){pin='';first='';hashStored=S.get('sr_pin',null);drawDots();lmsg(hashStored?'Welcome back, Sam':'Create a 4-digit passcode')}
+function bad(m){const d=$('#dots');d.classList.add('bad');lmsg(m);setTimeout(()=>{d.classList.remove('bad');pin='';drawDots()},450)}
+async function key(k){
+  if(k==='<'){pin=pin.slice(0,-1);drawDots();return}
+  if(pin.length>=4)return;pin+=k;drawDots();if(pin.length<4)return;
+  const h=await hash(pin);
+  if(hashStored){if(h===hashStored)unlock();else bad('Wrong passcode. Try again.')}
+  else if(!first){first=pin;pin='';setTimeout(()=>{drawDots();lmsg('Enter it again to confirm')},200)}
+  else if(first===pin){S.set('sr_pin',h);unlock()}
+  else{first='';bad('Those did not match. Start again.');setTimeout(()=>lmsg('Create a 4-digit passcode'),1200)}
+}
+$('#pad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','<'].map(k=>k===''?'<button class="ghost" tabindex="-1"></button>':`<button data-k="${k}" aria-label="${k==='<'?'Delete':k}">${k==='<'?'⌫':k}</button>`).join('');
+$('#pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
+function unlock(){$('#lock').style.display='none';$('#app').classList.add('show');applyAccent();if(!st.chat.length){add('ray','Hey Sam. It’s Ray. This is our space, just yours and mine. Nobody gets in without your passcode.\n\nWhat’s on your mind today?')}renderAll();}
+function lockNow(){closeAll();$('#app').classList.remove('show');$('#lock').style.display='flex';resetLock()}
+
+/* ---------- chat ---------- */
+const time=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+function add(w,t){st.chat.push({w,t,ts:Date.now()});save()}
+function bubble(m){return `<div class="row ${m.w}">${m.w==='ray'?'<img class="av" src="ray.jpg" alt="">':''}<div><div class="msg">${esc(m.t)}</div><div class="t" ${m.w==='me'?'style="text-align:right"':''}>${time(m.ts)}</div></div></div>`}
+function renderAll(){const l=$('#log');l.innerHTML=st.chat.map(bubble).join('');l.scrollTop=l.scrollHeight}
+function typing(on){const l=$('#log'),old=$('#ty');if(old)old.remove();$('#stat').textContent=on?'typing…':'here with you';if(on){l.insertAdjacentHTML('beforeend','<div class="row ray typing" id="ty"><img class="av" src="ray.jpg" alt=""><div class="msg"><i></i><i></i><i></i></div></div>');l.scrollTop=l.scrollHeight}}
+function local(t){
+  const x=t.toLowerCase(),d=st.set.direct;
+  if(st.set.listen)return 'I’m here. Keep going, I’m listening.';
+  if(st.set.disagree)return 'Let me push on that a little. What is the strongest reason this could be wrong, and what would you do if it were?';
+  if(/\b(hi|hello|hey|yo)\b/.test(x))return 'Hey Sam. Good to see you. How’s your day going?';
+  if(/sad|tired|stress|anxious|down|bad day/.test(x))return 'That sounds heavy. Want to talk it through, or should I just stay with you for a bit?';
+  if(/plan|idea|build|project/.test(x))return d>65?'Alright, give me the honest version: what is the first small step, and what could stop you from taking it?':'I like where this is going. What’s the first small step you could take today?';
+  return d>65?'I hear you. Honestly, I want more detail before I give an opinion. What’s the real goal here?':'I’m with you. Tell me more, I want to understand it properly.';
+}
+async function reply(t){
+  typing(true);let r;
+  try{
+    if(RAY_API_URL){const res=await fetch(RAY_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:st.chat.slice(-20).map(m=>({role:m.w==='me'?'user':'assistant',content:m.t})),settings:st.set})});r=(await res.json()).reply}
+  }catch(e){r=null}
+  if(!r){await new Promise(z=>setTimeout(z,1100+Math.random()*900));r=local(t)}
+  typing(false);add('ray',r);renderAll();
+}
+$('#f').onsubmit=e=>{e.preventDefault();const t=$('#in').value.trim();if(!t)return;$('#in').value='';$('#in').style.height='auto';add('me',t);renderAll();reply(t)};
+$('#in').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'};
+$('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();$('#f').requestSubmit()}};
+const moods=['Calm','Happy','Stressed','Tired','Focused','Just vent'];
+function chips(){$('#chips').innerHTML=moods.map(m=>`<button class="${st.set.mood===m?'on':''}">${m}</button>`).join('');}
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.set.mood=st.set.mood===b.textContent?'':b.textContent;save();chips();if(st.set.mood){add('me','Mood check-in: '+st.set.mood);renderAll();reply('mood')}};
+chips();
+
+/* ---------- drawers ---------- */
+const menu=[['New chat','✦',0],['Chat history','◷',0],['Pinned','⌖',0],['Search','⌕',0],'Your life',['Memory','◈','Stage 3'],['Calendar','▦','Stage 5'],['Tasks','✓',''],['Notes','✎','Stage 5'],'Grow',['Virtual School','✺','Stage 6'],['Creative Studio','❖','Stage 7'],['Projects','⬡','Stage 8'],['Files','▤','Stage 8'],'Together',['Voice call with Ray','☏','Stage 4'],['Focus Room','◐','Stage 5'],['Settings','⚙','']];
+$('#L').innerHTML=`<div class="brand"><img src="logo.png" alt=""><b>Sam&amp;Ray</b></div>`+menu.map(m=>typeof m==='string'?`<h3>${m}</h3>`:`<button class="it" data-n="${m[0]}"><span>${m[1]}</span>${m[0]}${m[2]?`<em>${m[2]}</em>`:''}</button>`).join('')+`<h3>Privacy</h3><button class="it" data-n="Lock now"><span>🔒</span>Lock now</button>`;
+$('#R').innerHTML=`<div class="brand"><img src="ray.jpg" alt="" style="border-radius:50%"><b>Ray’s space</b></div>
+<h3>How Ray talks to you</h3>
+<button class="tg" data-t="listen"><div>Just listening<small>No advice unless you ask</small></div><i class="sw"></i></button>
+<button class="tg" data-t="disagree"><div>Disagreement mode<small>Ray challenges your thinking</small></div><i class="sw"></i></button>
+<h3>Quick capture</h3><button class="it" data-n="Quick capture"><span>⚡</span>Save a thought or task</button>
+<h3>Today</h3><button class="it" data-n="Tasks"><span>✓</span>My tasks</button><button class="it" data-n="Settings"><span>⚙</span>Look and feel</button>`;
+function syncT(){document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',!!st.set[b.dataset.t]))}
+const open=id=>{closeAll();$(id).classList.add('on');$('#sc').classList.add('on');syncT()};
+function closeAll(){document.querySelectorAll('.dr').forEach(d=>d.classList.remove('on'));$('#sc').classList.remove('on')}
+$('#oL').onclick=()=>open('#L');$('#oR').onclick=()=>open('#R');$('#sc').onclick=closeAll;
+$('#R').onclick=e=>{const t=e.target.closest('[data-t]');if(t){const k=t.dataset.t;st.set[k]=!st.set[k];if(k==='listen'&&st.set.listen)st.set.disagree=false;if(k==='disagree'&&st.set.disagree)st.set.listen=false;save();syncT()}};
+document.addEventListener('click',e=>{const b=e.target.closest('.dr [data-n]');if(b)go(b.dataset.n)});
+
+/* ---------- panels ---------- */
+const P=$('#P');$('#pb').onclick=()=>P.classList.remove('on');
+function panel(t,h){$('#pt').textContent=t;$('#pbody').innerHTML=h;P.classList.add('on')}
+function go(n){closeAll();
+  if(n==='Lock now')return lockNow();
+  if(n==='New chat'){if(confirm('Start a fresh chat? The current one will be cleared.')){st.chat=[];save();add('ray','Fresh start. What’s on your mind?');renderAll()}return}
+  if(n==='Settings')return settings();
+  if(n==='Tasks'||n==='Quick capture')return tasks();
+  if(n==='Chat history')return panel(n,`<div class="card"><h4>This chat</h4><p>${st.chat.length} messages saved on this device. Multiple saved chats and search arrive with the memory stage.</p></div>`);
+  const info=menu.find(m=>m[0]===n);
+  panel(n,`<div class="card"><h4>${esc(n)}</h4><p>${info&&info[2]?'This part is planned for '+info[2]+' of the roadmap. We will build it after the core feels right.':'Coming soon.'}</p></div>`);
+}
+function tasks(){
+  const draw=()=>{$('#tl').innerHTML=st.tasks.length?st.tasks.map((t,i)=>`<div class="task ${t.d?'d':''}"><button data-c="${i}" aria-label="Toggle"></button><span>${esc(t.t)}</span><button data-x="${i}" aria-label="Delete">✕</button></div>`).join(''):'<div class="card"><p>Nothing here yet. Add the first thing on your mind.</p></div>'};
+  panel('Tasks',`<input class="field" id="ti" placeholder="Add a task or thought" maxlength="200"><button class="btn p" id="ta">Add task</button><div id="tl" style="display:flex;flex-direction:column;gap:10px"></div>`);draw();
+  const add1=()=>{const v=$('#ti').value.trim();if(!v)return;st.tasks.unshift({t:v,d:0});$('#ti').value='';save();draw()};
+  $('#ta').onclick=add1;$('#ti').onkeydown=e=>{if(e.key==='Enter')add1()};
+  $('#tl').onclick=e=>{const c=e.target.closest('[data-c]'),x=e.target.closest('[data-x]');if(c)st.tasks[c.dataset.c].d^=1;if(x)st.tasks.splice(x.dataset.x,1);save();draw()};
+}
+const accents={'#8b5cf6':'Violet','#3b82f6':'Blue','#22d3ee':'Cyan','#ec4899':'Rose'};
+function applyAccent(){document.documentElement.style.setProperty('--ac',st.set.accent)}
+function settings(){
+  panel('Settings',`
+  <div class="card"><h4>How direct should Ray be?</h4><p style="margin-bottom:10px">From gentle support to honest and blunt.</p><input type="range" id="dr" min="0" max="100" value="${st.set.direct}"><div class="rl"><span>Gentle</span><span>Very direct</span></div></div>
+  <div class="card"><h4>Accent color</h4><p style="margin-bottom:12px">Changes highlights across the app.</p><div class="sw3" id="ac">${Object.keys(accents).map(c=>`<button style="background:${c}" data-a="${c}" class="${st.set.accent===c?'on':''}" aria-label="${accents[c]}"></button>`).join('')}</div></div>
+  <div class="card"><h4>Passcode</h4><p style="margin-bottom:12px">Stored as a hash on this device only.</p><button class="btn" id="cp">Change passcode</button></div>
+  <div class="card"><h4>Your data</h4><p style="margin-bottom:12px">Everything lives on this device for now.</p><button class="btn" id="ex">Export my data</button><button class="btn" id="cl" style="margin-top:10px">Clear chat history</button></div>`);
+  $('#dr').oninput=e=>{st.set.direct=+e.target.value;save()};
+  $('#ac').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;st.set.accent=b.dataset.a;save();applyAccent();document.querySelectorAll('#ac button').forEach(x=>x.classList.toggle('on',x===b))};
+  $('#cp').onclick=()=>{if(confirm('Change your passcode? You will set a new one on the lock screen.')){localStorage.removeItem('sr_pin');P.classList.remove('on');lockNow()}};
+  $('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({chat:st.chat,tasks:st.tasks,settings:st.set},null,2)],{type:'application/json'}));a.download='sam-and-ray-export.json';a.click()};
+  $('#cl').onclick=()=>{if(confirm('Delete all chat messages on this device?')){st.chat=[];save();renderAll();P.classList.remove('on')}};
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){window._h=Date.now()}else if(window._h&&Date.now()-window._h>120000&&$('#app').classList.contains('show')){lockNow()}});
+resetLock();
+</script>
+</body>
+</html>
