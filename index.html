@@ -69,7 +69,7 @@ textarea{flex:1;resize:none;max-height:120px;border-radius:22px;border:1px solid
 .dr{position:fixed;top:0;bottom:0;z-index:6;width:min(84vw,320px);background:rgba(10,12,30,.96);backdrop-filter:blur(18px);padding:calc(env(safe-area-inset-top) + 16px) 14px 16px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 #L{left:0;transform:translateX(-102%);border-right:1px solid var(--line)}
 #R{right:0;transform:translateX(102%);border-left:1px solid var(--line)}
-.dr.on{transform:none}
+#L.on,#R.on{transform:none}
 .brand{display:flex;align-items:center;gap:12px;padding:4px 6px 14px}
 .brand img{width:44px;height:44px;border-radius:12px}
 .brand b{font:600 20px var(--serif)}
@@ -194,7 +194,7 @@ function add(w,t,x){st.chat.push(Object.assign({w,t,ts:Date.now()},x));save()}
 function bubble(m){return `<div class="row ${m.w}">${m.w==='ray'?'<img class="av" src="ray.jpg" alt="">':''}<div><div class="msg">${m.img?`<img class="pic" src="${m.img}" alt="Your picture">`:''}${m.a?`<audio controls src="${m.a}"></audio>`:''}${esc(m.t||'')}</div><div class="t" ${m.w==='me'?'style="text-align:right"':''}>${time(m.ts)}</div></div></div>`}
 function renderAll(){const l=$('#log');l.innerHTML=st.chat.map(bubble).join('');l.scrollTop=l.scrollHeight}
 function typing(on){const l=$('#log'),old=$('#ty');if(old)old.remove();$('#stat').textContent=on?'typing…':'here with you';if(on){l.insertAdjacentHTML('beforeend','<div class="row ray typing" id="ty"><img class="av" src="ray.jpg" alt=""><div class="msg"><i></i><i></i><i></i></div></div>');l.scrollTop=l.scrollHeight}}
-$('#f').onsubmit=e=>{e.preventDefault();const t=$('#in').value.trim();if(!t)return;$('#in').value='';$('#in').style.height='auto';add('me',t);renderAll();if(st.ob.on)obAnswer(t);else reply(t)};
+$('#f').onsubmit=e=>{e.preventDefault();const t=$('#in').value.trim();if(!t)return;$('#in').value='';$('#in').style.height='auto';add('me',t);renderAll();if(st.ob.on&&!/\?\s*$/.test(t))obAnswer(t);else reply(t).then(()=>{const q=QS[st.ob.i];if(st.ob.on&&q)setTimeout(()=>say2('Back to my question 😄 '+q[1]),700)})};
 $('#in').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'};
 $('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();$('#f').requestSubmit()}};
 const moods=['Calm','Happy','Stressed','Tired','Focused','Just vent'];
@@ -262,6 +262,7 @@ function local(t){
   const x=t.toLowerCase(),d=st.set.direct;
   if(st.set.listen)return 'I’m here 🤍 Keep going, I’m listening.';
   if(st.set.disagree)return 'Let me push on that a little 🤔 What’s the strongest reason this could be wrong, and what would you do if it were?';
+  if(/who (made|created|built|creates|owns) (you|ray)/.test(x))return 'You did, Sam! 😄 You and Claude built me, and I live right here in Sam&Ray. I’m your friend Ray.';
   if(/\b(hi|hello|hey|yo)\b/.test(x))return 'Hey Sam! 😄 Good to see you. How’s your day going?';
   if(/sad|tired|stress|anxious|down|bad day/.test(x))return 'That sounds heavy 💙 Want to talk it through, or should I just stay with you for a bit?';
   if(/plan|idea|build|project/.test(x))return d>65?'Alright, honest version 😏 What’s the first small step, and what could stop you from taking it?':'Ooh, I like where this is going 🚀 What’s the first small step you could take today?';
