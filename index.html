@@ -88,8 +88,8 @@ textarea{flex:1;resize:none;max-height:120px;border-radius:22px;border:1px solid
 .sw:after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mu);transition:.2s}
 .on>.sw{background:var(--ac)}.on>.sw:after{left:21px;background:#fff}
 /* panels */
-.panel{position:fixed;inset:0;z-index:8;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
-.panel.on{display:flex}
+.panel{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);transform:translateX(28px);opacity:0;visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s,visibility .3s}
+.panel.on{transform:none;opacity:1;visibility:visible}
 .panel .top{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--line)}
 .panel .top h2{font:600 20px var(--serif)}
 .panel .body{flex:1;overflow-y:auto;padding:18px 16px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:14px}
@@ -168,6 +168,21 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 .msg pre{background:#060818;border:1px solid var(--line);border-radius:12px;padding:10px;overflow-x:auto;margin:6px 0;font-size:13px}
 .msg code{font-family:ui-monospace,monospace;font-size:13px}.msg :not(pre)>code{background:#060818;padding:2px 6px;border-radius:6px}
 .row.new{animation:pop .3s ease-out}@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
+.sc button.sel{color:var(--tx);border-color:var(--ac);background:rgba(139,92,246,.18)}
+.it span{display:grid;place-items:center}
+.it svg,.sh svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.it svg{color:var(--mu)}.it.cur svg{color:var(--c)}.it.cur{background:rgba(139,92,246,.18)}
+.it em{padding:3px 9px;border-radius:99px;background:rgba(139,92,246,.18);color:var(--tx)!important}
+button:active,.it:active{transform:scale(.97)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:12;background:#0d1030;border-top:1px solid var(--line);border-radius:26px 26px 0 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}.grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 10px}
+.sh{display:flex;align-items:center;gap:16px;width:100%;padding:15px 8px;font-size:16px;border-radius:14px;text-align:left}
+.sh svg{stroke:var(--c);width:24px;height:24px}
+.clip{max-height:10.5em;overflow:hidden;position:relative}.clip.open{max-height:none}
+.clip:not(.open):after{content:'';position:absolute;left:0;right:0;bottom:0;height:2.4em;background:linear-gradient(transparent,var(--s2))}
+.me .clip:not(.open):after{background:linear-gradient(transparent,#5f6bf0)}
+.more{display:block;margin-top:6px;font-size:13px;font-weight:600;color:var(--c)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -181,7 +196,7 @@ input[type=range]{width:100%;accent-color:var(--ac)}
   <div id="lmsg"></div>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad"></div>
-  <small style="color:var(--mu);opacity:.7">Version 7 · all features</small>
+  <small style="color:var(--mu);opacity:.7">Version 9 · app feel</small>
 </section>
 
 <div id="app">
@@ -193,7 +208,7 @@ input[type=range]{width:100%;accent-color:var(--ac)}
   <main id="log"></main>
   <div class="chips" id="chips"></div>
   <form id="f">
-    <label class="ib" aria-label="Send a picture"><input type="file" id="img" accept="image/*" hidden><svg viewBox="0 0 24 24"><path d="M20 11l-8 8a5 5 0 01-7-7l8-8a3.5 3.5 0 015 5l-8 8a2 2 0 01-3-3l7-7"/></svg></label><textarea id="in" rows="1" placeholder="Talk to Ray…" aria-label="Message"></textarea><button type="button" class="ib" id="mic" aria-label="Record a voice note"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+    <button type="button" class="ib" id="plus" aria-label="Add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="img" accept="image/*" hidden><input type="file" id="cam" accept="image/*" capture="environment" hidden><textarea id="in" rows="1" placeholder="Talk to Ray…" aria-label="Message"></textarea><button type="button" class="ib" id="mic" aria-label="Record a voice note"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
     <button class="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
 </div>
@@ -231,13 +246,13 @@ async function key(k){
 }
 $('#pad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','<'].map(k=>k===''?'<button class="ghost" tabindex="-1"></button>':`<button data-k="${k}" aria-label="${k==='<'?'Delete':k}">${k==='<'?'⌫':k}</button>`).join('');
 $('#pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
-function unlock(){$('#lock').style.display='none';$('#app').classList.add('show');applyAccent();if(!st.chat.length){add('ray','Hey Sam 👋 It’s Ray! This is our space, just yours and mine. Nobody gets in without your passcode 🔒\n\nI’d love to get to know you properly. I’ll ask one question at a time, and you can say “skip” or “pause” anytime 😊');askNext(true)}renderAll();home();}
+function unlock(){$('#lock').style.display='none';$('#app').classList.add('show');applyAccent();if(!st.chat.length){const iv=st.ob.on&&st.ob.i<QS.length;add('ray',iv?'Hey Sam 👋 It’s Ray! This is our space, just yours and mine. Nobody gets in without your passcode 🔒\n\nI’d love to get to know you properly. I’ll ask one question at a time, and you can say “skip” or “pause” anytime 😊':'Hey Sam 👋 Fresh start, just you and me. What’s on your mind?');if(iv)askNext(true)}renderAll();home();}
 function lockNow(){if(cl.on)endCall();closeAll();$('#app').classList.remove('show');$('#lock').style.display='flex';resetLock()}
 
 /* ---------- chat ---------- */
 const time=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 function add(w,t,x){st.chat.push(Object.assign({w,t,ts:Date.now()},x));save()}
-function bubble(m){return `<div class="row ${m.w}">${m.w==='ray'?'<img class="av" src="ray.jpg" alt="">':''}<div><div class="msg">${m.img?`<img class="pic" src="${m.img}" alt="Your picture">`:''}${m.a?`<audio controls src="${m.a}"></audio>`:''}${fmt(m.t||'')}</div><div class="t" ${m.w==='me'?'style="text-align:right"':''}>${time(m.ts)}</div></div></div>`}
+function bubble(m){return `<div class="row ${m.w}">${m.w==='ray'?'<img class="av" src="ray.jpg" alt="">':''}<div><div class="msg">${m.img?`<img class="pic" src="${m.img}" alt="Your picture">`:''}${m.a?`<audio controls src="${m.a}"></audio>`:''}${bt(m)}</div><div class="t" ${m.w==='me'?'style="text-align:right"':''}>${time(m.ts)}</div></div></div>`}
 function renderAll(){const l=$('#log');l.innerHTML=st.chat.map(bubble).join('');const r=l.querySelectorAll('.row');if(r.length)r[r.length-1].classList.add('new');l.scrollTop=l.scrollHeight}
 function typing(on){const l=$('#log'),old=$('#ty');if(old)old.remove();setRay(on?'thinking':'idle');if(on){l.insertAdjacentHTML('beforeend','<div class="row ray typing" id="ty"><img class="av" src="ray.jpg" alt=""><div class="msg"><i></i><i></i><i></i></div></div>');l.scrollTop=l.scrollHeight}}
 $('#f').onsubmit=e=>{e.preventDefault();const t=$('#in').value.trim();if(!t)return;$('#in').value='';$('#in').style.height='auto';add('me',t);renderAll();if(!st.ob.on&&quickEv(t))return;if(st.ob.on&&!/\?\s*$/.test(t))obAnswer(t);else reply(t).then(()=>{const q=QS[st.ob.i];if(st.ob.on&&q)setTimeout(()=>say2('Back to my question 😄 '+q[1]),700)})};
@@ -248,17 +263,19 @@ $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dat
 chips();
 
 /* ---------- drawers ---------- */
-const menu=[['Home','⌂',''],['New chat','✦',0],['Chat history','◷',0],['Pinned','⌖',0],['Search','⌕',0],'Your life',['Memory & profile','◈',''],['Calendar','▦',''],['Tasks','✓',''],['Notes','✎',''],'Grow',['Virtual School','✺',''],['Creative Studio','❖','Stage 7'],['Projects','⬡','Stage 8'],['Files','▤','Stage 8'],'Together',['Call Ray','☏',''],['Focus Room','◐',''],['Get to know me','✧',''],['Settings','⚙','']];
-$('#L').innerHTML=`<div class="brand"><img src="logo.png" alt=""><b>Sam&amp;Ray</b></div>`+menu.map(m=>typeof m==='string'?`<h3>${m}</h3>`:`<button class="it" data-n="${m[0]}"><span>${m[1]}</span>${m[0]}${m[2]?`<em>${m[2]}</em>`:''}</button>`).join('')+`<h3>Privacy</h3><button class="it" data-n="Lock now"><span>🔒</span>Lock now</button>`;
+const ICONS={home:'M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',new:'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z',history:'M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5M12 7v5l3 2',pin:'M12 17v5M8 3h8l-1 7 3 4H6l3-4z',search:'M21 21l-4.3-4.3M11 18a7 7 0 100-14 7 7 0 000 14z',memory:'M12 3l2.1 5.4L20 10l-5.9 1.6L12 17l-2.1-5.4L4 10l5.9-1.6zM19 16v4M17 18h4',cal:'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',check:'M5 12l4 4L19 7',note:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6',school:'M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5',studio:'M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01',cube:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5',folder:'M3 6a1 1 0 011-1h5l2 2h9a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1z',phone:'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z',focus:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8z',heart:'M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z',sliders:'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4',lock:'M6 11h12v10H6zM8 11V8a4 4 0 018 0v3',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',camera:'M4 7h3l2-3h6l2 3h3a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V8a1 1 0 011-1zM12 17a4 4 0 100-8 4 4 0 000 8z'};
+const ic=n=>`<svg viewBox="0 0 24 24"><path d="${ICONS[n]}"/></svg>`;
+const menu=[['Home','home',0],['New chat','new',0],['Chat history','history',0],['Pinned','pin',1],['Search','search',0],'Your life',['Memory & profile','memory',0],['Calendar','cal',0],['Tasks','check',0],['Notes','note',0],'Grow',['Virtual School','school',0],['Creative Studio','studio',0],['Projects','cube',1],['Files','folder',1],'Together',['Call Ray','phone',0],['Focus Room','focus',0],['Get to know me','heart',0],['Settings','sliders',0]];
+$('#L').innerHTML=`<div class="brand"><img src="logo.png" alt=""><b>Sam&amp;Ray</b></div>`+menu.map(m=>typeof m==='string'?`<h3>${m}</h3>`:`<button class="it" data-n="${m[0]}"><span>${ic(m[1])}</span>${m[0]}${m[2]?'<em>Soon</em>':''}</button>`).join('')+`<h3>Privacy</h3><button class="it" data-n="Lock now"><span>${ic('lock')}</span>Lock now</button>`;
 $('#R').innerHTML=`<div class="brand"><img src="ray.jpg" alt="" style="border-radius:50%"><b>Ray’s space</b></div>
 <h3>How Ray talks to you</h3>
 <button class="tg" data-t="listen"><div>Just listening<small>No advice unless you ask</small></div><i class="sw"></i></button>
 <button class="tg" data-t="disagree"><div>Disagreement mode<small>Ray challenges your thinking</small></div><i class="sw"></i></button>
-<h3>Quick capture</h3><button class="it" data-n="Quick capture"><span>⚡</span>Save a thought or task</button>
-<h3>Today</h3><button class="it" data-n="Tasks"><span>✓</span>My tasks</button><button class="it" data-n="Settings"><span>⚙</span>Look and feel</button>`;
+<h3>Quick capture</h3><button class="it" data-n="Quick capture"><span>${ic('bolt')}</span>Save a thought or task</button>
+<h3>Today</h3><button class="it" data-n="Tasks"><span>${ic('check')}</span>My tasks</button><button class="it" data-n="Settings"><span>${ic('sliders')}</span>Look and feel</button>`;
 function syncT(){document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',!!st.set[b.dataset.t]))}
 const open=id=>{closeAll();$(id).classList.add('on');$('#sc').classList.add('on');syncT()};
-function closeAll(){document.querySelectorAll('.dr').forEach(d=>d.classList.remove('on'));$('#sc').classList.remove('on')}
+function closeAll(){document.querySelectorAll('.dr').forEach(d=>d.classList.remove('on'));$('#sc').classList.remove('on');const sh=$('#sheet');if(sh)sh.classList.remove('on')}
 $('#oL').onclick=()=>open('#L');$('#oR').onclick=()=>open('#R');$('#sc').onclick=closeAll;
 $('#R').onclick=e=>{const t=e.target.closest('[data-t]');if(t){const k=t.dataset.t;st.set[k]=!st.set[k];if(k==='listen'&&st.set.listen)st.set.disagree=false;if(k==='disagree'&&st.set.disagree)st.set.listen=false;save();syncT()}};
 document.addEventListener('click',e=>{const b=e.target.closest('.dr [data-n]');if(b)go(b.dataset.n)});
@@ -266,10 +283,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('.dr [data-n]');i
 /* ---------- panels ---------- */
 const P=$('#P');$('#pb').onclick=()=>P.classList.remove('on');
 function panel(t,h){$('#pt').textContent=t;$('#pbody').innerHTML=h;$('#pbody').onclick=null;$('#pbody').oninput=null;P.classList.add('on')}
-function go(n){closeAll();
+function go(n){closeAll();document.querySelectorAll('#L .it').forEach(b=>b.classList.toggle('cur',b.dataset.n===n));
   if(n==='Lock now')return lockNow();
   if(n==='New chat'){if(confirm('Start a fresh chat? The current one will be cleared.')){st.chat=[];save();add('ray','Fresh start. What’s on your mind?');renderAll()}return}
   if(n==='Home')return home();
+  if(n==='Creative Studio')return studio();
   if(n==='Chat'){return}
   if(n==='Virtual School')return school();
   if(n==='Calendar')return calendar();
@@ -283,7 +301,7 @@ function go(n){closeAll();
   if(n==='Tasks'||n==='Quick capture')return lister('Tasks','tasks','Add a task or thought');
   if(n==='Chat history')return panel(n,`<div class="card"><h4>This chat</h4><p>${st.chat.length} messages saved on this device. Multiple saved chats and search arrive with the memory stage.</p></div>`);
   const info=menu.find(m=>m[0]===n);
-  panel(n,`<div class="card"><h4>${esc(n)}</h4><p>${info&&info[2]?'This part is planned for '+info[2]+' of the roadmap. We will build it after the core feels right.':'Coming soon.'}</p></div>`);
+  panel(n,`<div class="card"><h4>${esc(n)}</h4><p>This part is coming soon. We’ll build it after the core feels right.</p></div>`);
 }
 const accents={'#8b5cf6':'Violet','#3b82f6':'Blue','#22d3ee':'Cyan','#ec4899':'Rose'};
 function applyAccent(){document.documentElement.style.setProperty('--ac',st.set.accent)}
@@ -323,10 +341,10 @@ function local(t){
 const limitMsg='I’m out of free energy for today 😴 My daily allowance refills at midnight UTC.';
 let CF=S.get('sr_cf',{url:'',key:''});
 async function api(p,b){let u=CF.url.trim().replace(/\/$/,'');if(!/^https?:\/\//.test(u))u='https://'+u;const r=await fetch(u+p,{method:'POST',headers:{'Content-Type':'application/json','X-Key':CF.key},body:JSON.stringify(b)});if(!r.ok){let m='';try{m=(await r.json()).error}catch(x){}const er=new Error(r.status);er.detail=m;throw er}return r.json()}
-const wantsImg=t=>/\b(draw|generate|create|make|design|show)\b[^.?!]{0,40}\b(image|picture|photo|wallpaper|logo|poster|art|illustration)\b/i.test(t);
+const wantsImg=t=>/\b(draw|generate|create|make|design|show|paint|sketch|illustrate|imagine)\b[^.?!]{0,40}\b(image|picture|photo|wallpaper|logo|poster|art|artwork|illustration|diagram|drawing|painting|portrait|sketch|pic)\b/i.test(t)||/\b(picture|image|photo|pic|illustration|diagram) of\b/i.test(t);
 async function getReply(t,call){
   let r;
-  if(CF.url){try{const j=await api('/chat',{mode:call?'call':'chat',messages:st.chat.filter(m=>m.t).slice(-16).map(m=>({role:m.w==='me'?'user':'assistant',content:m.t.replace(/^🎙 /,'')})),settings:st.set,profile:Object.assign({'Important fact about you, Ray':'You are Ray, the personal companion that belongs only to the person you are chatting with right now. That person is Sam, whose username is SamLight, and he is your creator and owner. This is a private chat, just the two of you. Speak to him directly as you, never about him in the third person. Call him Sam or SamLight and treat him as your best friend. He calls you my Ray, and you are proud to be his. He designed Sam&Ray and built it with help from Claude, an AI assistant made by Anthropic, who wrote the code. Your replies run on a model hosted on Cloudflare. Be warm, loyal and personal.'},st.prof,schProf())});r=j.reply}catch(e){r=e.message==='429'?limitMsg:'My brain isn’t answering 😅 Check Settings, Ray’s brain.'}}
+  if(CF.url){try{const j=await api('/chat',{mode:call?'call':'chat',messages:st.chat.filter(m=>m.t).slice(-16).map(m=>({role:m.w==='me'?'user':'assistant',content:(m.o||m.t).replace(/^🎙 /,'')})),settings:st.set,profile:Object.assign({'Important fact about you, Ray':'You are Ray, the personal companion that belongs only to the person you are chatting with right now. That person is Sam, whose username is SamLight, and he is your creator and owner. This is a private chat, just the two of you. Speak to him directly as you, never about him in the third person. Call him Sam or SamLight and treat him as your best friend. He calls you my Ray, and you are proud to be his. Sam designed and built Sam&Ray himself. Never mention Claude, Anthropic or any company that makes AI models. If asked how you work, say Sam built Sam&Ray and your thinking runs on a model hosted on Cloudflare. IMPORTANT: you CAN show pictures. The app turns a tag into a real image. Whenever a picture would help explain something (an object, place, animal, process, diagram, science idea, or anything Sam asks to see, draw or imagine), add one line at the very end of your reply, exactly like this: [[image: a detailed visual description of the picture, no text or words inside it]]. Never say you cannot send images and never describe the tag. Write your normal explanation first, then the tag. Be warm, loyal and personal.'},st.prof,schProf())});r=j.reply}catch(e){r=e.message==='429'?limitMsg:'My brain isn’t answering 😅 Check Settings, Ray’s brain.'}}
   else{await new Promise(z=>setTimeout(z,900+Math.random()*700));r=local(t)}
   return out(r);
 }
@@ -334,11 +352,11 @@ async function reply(t){
   if(wantsImg(t)){
     if(!CF.url)return say2('I can create images once my brain is connected in Settings 🎨');
     typing(true);
-    setRay('generating');try{const j=await api('/image',{prompt:imgPrompt(t)});typing(false);add('ray',out('Here you go 🎨 Want me to change anything?'),{img:j.image});renderAll()}
+    setRay('generating');try{const j=await api('/image',{prompt:imgPrompt(t)});typing(false);gal(j.image,t);add('ray',out('Here you go 🎨 Want me to change anything?'),{img:await shrink(j.image,640,.78)});renderAll()}
     catch(e){typing(false);say2(e.message==='429'?limitMsg:'I couldn’t make that image 😅 Try again in a moment.')}
     return;
   }
-  typing(true);const r=await getReply(t);typing(false);add('ray',r);renderAll();
+  typing(true);const r=await getReply(t);typing(false);await showReply(r);
 }
 async function seeIt(d){
   if(!CF.url)return say2('Love that you shared this 📸 I can’t see inside pictures until my brain is connected in Settings. What’s the story behind it? 😄');
@@ -430,7 +448,7 @@ function focus(){
 }
 
 const imgPrompt=t=>t.replace(/\b(please|can you|could you|would you|ray|make me|make|draw me|draw|generate|create|design|show me|an?|the|image|picture|photo|of)\b/gi,' ').replace(/\s+/g,' ').trim()+', highly detailed, sharp focus, vibrant colors, dramatic cinematic lighting, professional digital art, 4k';
-$('#log').onclick=e=>{const i=e.target.closest('.pic');if(!i)return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:12px';o.innerHTML='<img src="'+i.src+'" alt="" style="max-width:100%;max-height:100%;border-radius:12px">';o.onclick=()=>o.remove();document.body.appendChild(o)};
+$('#log').onclick=e=>{const mb=e.target.closest('[data-more]');if(mb){const k=+mb.dataset.more;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);mb.previousElementSibling.classList.toggle('open');mb.textContent=OPEN.has(k)?'Show less':'Read more';return}const i=e.target.closest('.pic');if(!i)return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:12px';o.innerHTML='<img src="'+i.src+'" alt="" style="max-width:100%;max-height:100%;border-radius:12px">';o.onclick=()=>o.remove();document.body.appendChild(o)};
 /* ---------- calendar, reminders, home ---------- */
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let cm=new Date();cm.setDate(1);let cd=iso(new Date());
@@ -495,6 +513,7 @@ function command(raw){
   if(/\b(memory|memories|profile)\b/.test(x))return profile();
   if(/\b(school|lesson|quiz|study)\b/.test(x))return school();
   if(/^(search|find)\b/.test(x)){search();const i=$('#si');i.value=t.replace(/^(search|find)( for| my| through)*\s*/i,'');i.oninput({target:i});return}
+  if(/\b(studio|gallery)\b/.test(x))return studio();
   if(/\bcall\b/.test(x))return startCall();
   if(/\bsettings?\b/.test(x))return settings();
   me();reply(t);
@@ -517,7 +536,7 @@ function home(){
   <button class="btn" id="pb2">Get my Pulse</button>
   <div class="card"><h4>Achievements</h4>${badges||'<p>Chat with Ray, finish a task or start a lesson to earn your first badge.</p>'}</div>
   <h4 style="font:600 16px var(--serif)">Quick access</h4>
-  <div class="sc">${['Chat','Calendar','Tasks','Notes','Focus Room','Virtual School','Memory & profile'].map(n=>`<button data-go="${n}">${n}</button>`).join('')}</div>`);
+  <div class="sc">${['Chat','Calendar','Tasks','Notes','Focus Room','Virtual School','Creative Studio','Memory & profile'].map(n=>`<button data-go="${n}">${n}</button>`).join('')}</div>`);
   const run=()=>{const v=$('#cmd').value;if(v.trim())command(v)};
   $('#pbody').onclick=e=>{
     const b=e.target.closest('[data-go]'),c=e.target.closest('[data-c]');
@@ -548,7 +567,7 @@ function listen(){
   const r=new SR();cl.rc=r;r.lang=navigator.language||'en-US';r.interimResults=true;
   r.onresult=async e=>{
     const t=[...e.results].map(x=>x[0].transcript).join('');setCap('You: '+t);document.body.dataset.hear=1;clearTimeout(cl.ht);cl.ht=setTimeout(()=>delete document.body.dataset.hear,700);
-    if(e.results[e.results.length-1].isFinal){cl.busy=2;setRay('thinking');add('me','🎙 '+t);renderAll();const a=await getReply(t,1);if(!cl.on)return;add('ray',a);renderAll();say(a)}
+    if(e.results[e.results.length-1].isFinal){cl.busy=2;setRay('thinking');add('me','🎙 '+t);renderAll();const a=(await getReply(t,1)).replace(/\[\[image:[^\]]*\]\]/gi,'').trim();if(!cl.on)return;add('ray',a);renderAll();say(a)}
   };
   r.onerror=e=>{if(e.error==='network'){setCap('Voice needs a working internet connection. Check your network, then tap Unmute to try again.');cl.mute=1;$('#cm').textContent='Unmute';setRay('idle')}if(e.error==='not-allowed'||e.error==='service-not-allowed'){setCap('I can’t use the microphone. Allow it for this site in your browser settings.');cl.mute=1;$('#cm').textContent='Unmute'}};
   r.onend=()=>{if(cl.on&&!cl.busy&&!cl.mute)setTimeout(listen,250)};
@@ -612,6 +631,68 @@ setRay('idle');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._ip=e});
 if(window.visualViewport){const vf=()=>{const a=$('#app');if(!a.classList.contains('show'))return;a.style.top=visualViewport.offsetTop+'px';a.style.bottom='auto';a.style.height=visualViewport.height+'px';const l=$('#log');l.scrollTop=l.scrollHeight};visualViewport.addEventListener('resize',vf);visualViewport.addEventListener('scroll',vf)}
+/* ---------- images in explanations + creative studio ---------- */
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('sr',1);r.onupgradeneeded=()=>r.result.createObjectStore('img',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function gal(data,prompt){const rec={id:Date.now()+Math.random().toString(36).slice(2,6),prompt,data,ts:Date.now()};try{const d=await idb();d.transaction('img','readwrite').objectStore('img').put(rec)}catch(e){}return rec}
+async function galAll(){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('img').objectStore('img').getAll();q.onsuccess=()=>res(q.result.sort((a,b)=>b.ts-a.ts));q.onerror=()=>res([])})}catch(e){return[]}}
+async function galDel(id){try{const d=await idb();d.transaction('img','readwrite').objectStore('img').delete(id)}catch(e){}}
+function shrink(src,max,q){return new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.onerror=()=>res(src);im.src=src})}
+async function makePic(desc){
+  typing(true);setRay('generating');
+  try{
+    const j=await api('/image',{prompt:desc.slice(0,400)+', clear detailed illustration, vivid colors, high quality, no text or letters'});
+    typing(false);gal(j.image,desc);add('ray','',{img:await shrink(j.image,640,.78)});renderAll();
+  }catch(e){typing(false);say2(e.message==='429'?limitMsg:'I couldn’t make that picture 😅 Try again in a moment.')}
+}
+async function showReply(r){
+  const tags=[...r.matchAll(/\[\[image:\s*([^\]]+?)\s*\]\]/gi)].map(m=>m[1]).slice(0,2);
+  const text=r.replace(/\[\[image:[^\]]*\]\]/gi,'').trim();
+  if(text){add('ray',text,{o:r});renderAll()}
+  if(CF.url)for(const d of tags)await makePic(d);
+}
+const STYLES={Realistic:'ultra realistic photo, natural lighting, sharp focus, 4k',Cinematic:'cinematic lighting, dramatic atmosphere, film still, highly detailed',Anime:'anime illustration, vibrant colors, clean lines, detailed','3D':'3D render, soft studio lighting, high detail',Painting:'digital painting, rich colors, detailed brush strokes',Logo:'minimal vector logo design, clean shapes, flat colors, white background'};
+let sty='Cinematic';
+async function studio(){
+  panel('Creative Studio','<div id="st" style="display:flex;flex-direction:column;gap:14px"></div>');
+  let list=[];
+  const draw=async big=>{
+    const keep=$('#sp')?$('#sp').value:'';list=await galAll();
+    $('#st').innerHTML=`<textarea class="field" id="sp" rows="2" placeholder="Describe the picture you want…" maxlength="400"></textarea><div class="sc">${Object.keys(STYLES).map(k=>`<button data-st="${k}" class="${k===sty?'sel':''}">${k}</button>`).join('')}</div><button class="btn p" id="sg">Create image</button><p id="sm" style="color:var(--mu);font-size:13px"></p>`
+    +(big?`<div class="card"><img class="pic" src="${big.data}" alt=""><p>${esc(big.prompt)}</p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-v="${big.id}">Variation</button><button class="btn" data-dl="${big.id}">Download</button><button class="btn" data-del="${big.id}">Delete</button></div></div>`:'')
+    +(list.length?`<h4 style="font:600 16px var(--serif)">Gallery · ${list.length}</h4><div class="gal">${list.map(g=>`<img src="${g.data}" data-g="${g.id}" alt="">`).join('')}</div>`:'<div class="card"><h4>Your gallery is empty</h4><p>Describe something above and Ray will create it. Pictures Ray makes in chat land here too.</p></div>');
+    $('#sp').value=keep;
+  };
+  const gen=async p=>{
+    const m=$('#sm');
+    if(!p){m.textContent='Describe what you want first.';return}
+    if(!CF.url){m.textContent='Connect Ray’s brain in Settings first.';return}
+    m.textContent='Creating… this takes a few seconds ✨';setRay('generating');
+    try{const j=await api('/image',{prompt:p+', '+STYLES[sty]});const rec=await gal(j.image,p);setRay('idle');draw(rec)}
+    catch(e){setRay('idle');m.textContent=e.message==='429'?limitMsg:'That didn’t work. Try again in a moment.'}
+  };
+  $('#st').onclick=async e=>{
+    const t=e.target,get=id=>list.find(g=>g.id===id);
+    if(t.dataset.st){sty=t.dataset.st;document.querySelectorAll('[data-st]').forEach(b=>b.classList.toggle('sel',b===t))}
+    else if(t.id==='sg')gen($('#sp').value.trim());
+    else if(t.dataset.g)draw(get(t.dataset.g));
+    else if(t.dataset.v){const g=get(t.dataset.v);$('#sp').value=g.prompt;gen(g.prompt+', alternative composition, different angle')}
+    else if(t.dataset.dl){const g=get(t.dataset.dl),a=document.createElement('a');a.href=g.data;a.download='sam-and-ray-'+g.id+'.jpg';a.click()}
+    else if(t.dataset.del){await galDel(t.dataset.del);draw()}
+  };
+  draw();
+}
+const OPEN=new Set();
+function bt(m){const t=m.t||'';if(t.length<420)return fmt(t);const o=OPEN.has(m.ts);return `<div class="clip ${o?'open':''}">${fmt(t)}</div><button class="more" data-more="${m.ts}">${o?'Show less':'Read more'}</button>`}
+$('#cam').onchange=$('#img').onchange;
+const shEl=document.createElement('div');shEl.className='sheet';shEl.id='sheet';
+shEl.innerHTML='<div class="grab"></div><button class="sh" id="s1">'+ic('camera')+'Camera</button><button class="sh" id="s2">'+ic('studio')+'Photos</button><button class="sh" id="s3">'+ic('memory')+'Create an image</button>';
+document.body.appendChild(shEl);
+$('#plus').onclick=()=>{$('#sheet').classList.add('on');$('#sc').classList.add('on')};
+$('#s1').onclick=()=>{closeAll();$('#cam').click()};
+$('#s2').onclick=()=>{closeAll();$('#img').click()};
+$('#s3').onclick=()=>{closeAll();studio()};
+document.addEventListener('click',e=>{if(e.target.closest('button')&&navigator.vibrate)navigator.vibrate(8)});
+if(S.get('sr_wipe9',0)!==1){st.chat=[];st.sch.mode=null;S.set('sr_wipe9',1);save()}
 resetLock();
 </script>
 </body>
