@@ -270,11 +270,11 @@ function local(t){
 }
 const limitMsg='I’m out of free energy for today 😴 My daily allowance refills at midnight UTC.';
 let CF=S.get('sr_cf',{url:'',key:''});
-async function api(p,b){const r=await fetch(CF.url.replace(/\/$/,'')+p,{method:'POST',headers:{'Content-Type':'application/json','X-Key':CF.key},body:JSON.stringify(b)});if(!r.ok){let m='';try{m=(await r.json()).error}catch(x){}const er=new Error(r.status);er.detail=m;throw er}return r.json()}
+async function api(p,b){let u=CF.url.trim().replace(/\/$/,'');if(!/^https?:\/\//.test(u))u='https://'+u;const r=await fetch(u+p,{method:'POST',headers:{'Content-Type':'application/json','X-Key':CF.key},body:JSON.stringify(b)});if(!r.ok){let m='';try{m=(await r.json()).error}catch(x){}const er=new Error(r.status);er.detail=m;throw er}return r.json()}
 const wantsImg=t=>/\b(draw|generate|create|make|design|show)\b[^.?!]{0,40}\b(image|picture|photo|wallpaper|logo|poster|art|illustration)\b/i.test(t);
 async function getReply(t,call){
   let r;
-  if(CF.url){try{const j=await api('/chat',{mode:call?'call':'chat',messages:st.chat.filter(m=>m.t).slice(-16).map(m=>({role:m.w==='me'?'user':'assistant',content:m.t.replace(/^🎙 /,'')})),settings:st.set,profile:st.prof});r=j.reply}catch(e){r=e.message==='429'?limitMsg:'My brain isn’t answering 😅 Check Settings, Ray’s brain.'}}
+  if(CF.url){try{const j=await api('/chat',{mode:call?'call':'chat',messages:st.chat.filter(m=>m.t).slice(-16).map(m=>({role:m.w==='me'?'user':'assistant',content:m.t.replace(/^🎙 /,'')})),settings:st.set,profile:Object.assign({'Important fact about you, Ray':'Sam Light is your creator and your best friend. He designed Sam&Ray and built it with help from Claude, an AI assistant made by Anthropic, who wrote the code. You live in the Sam&Ray app and your replies run on a model hosted on Cloudflare. When Sam asks who made you, answer with this, warmly.'},st.prof)});r=j.reply}catch(e){r=e.message==='429'?limitMsg:'My brain isn’t answering 😅 Check Settings, Ray’s brain.'}}
   else{await new Promise(z=>setTimeout(z,900+Math.random()*700));r=local(t)}
   return out(r);
 }
