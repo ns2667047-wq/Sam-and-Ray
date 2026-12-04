@@ -183,6 +183,7 @@ button:active,.it:active{transform:scale(.97)}
 .clip:not(.open):after{content:'';position:absolute;left:0;right:0;bottom:0;height:2.4em;background:linear-gradient(transparent,var(--s2))}
 .me .clip:not(.open):after{background:linear-gradient(transparent,#5f6bf0)}
 .more{display:block;margin-top:6px;font-size:13px;font-weight:600;color:var(--c)}
+@media(min-width:900px){#app{inset:0 auto 0 50%!important;width:780px!important;transform:translateX(-50%);border-left:1px solid var(--line);border-right:1px solid var(--line)}.panel .body{max-width:720px;margin:0 auto;width:100%}.panel .top{max-width:720px;margin:0 auto;width:100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -196,7 +197,7 @@ button:active,.it:active{transform:scale(.97)}
   <div id="lmsg"></div>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad"></div>
-  <small style="color:var(--mu);opacity:.7">Version 9 · app feel</small>
+  <small style="color:var(--mu);opacity:.7">Version 10 · memory & privacy</small>
 </section>
 
 <div id="app">
@@ -225,8 +226,8 @@ button:active,.it:active{transform:scale(.97)}
 const $=s=>document.querySelector(s);
 const S={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const st={chat:S.get('sr_chat',[]),tasks:S.get('sr_tasks',[]),notes:S.get('sr_notes',[]),ev:S.get('sr_ev',[]),sch:Object.assign({subs:{},days:[],custom:[],lvl:{},mode:null},S.get('sr_sch',{})),prof:S.get('sr_prof',{}),ob:S.get('sr_ob',{i:0,on:1}),set:Object.assign({direct:50,accent:'#8b5cf6',listen:false,disagree:false,mood:'',emoji:true,sound:true},S.get('sr_set',{}))};
-const save=()=>{if(JSON.stringify(st.chat).length>3.5e6){for(const m of st.chat){if(m.img||m.a){delete m.img;delete m.a;m.t=m.t||'(media removed to save space)';if(JSON.stringify(st.chat).length<3e6)break}}}S.set('sr_chat',st.chat);S.set('sr_tasks',st.tasks);S.set('sr_notes',st.notes);S.set('sr_ev',st.ev);S.set('sr_sch',st.sch);S.set('sr_prof',st.prof);S.set('sr_ob',st.ob);S.set('sr_set',st.set);chips()};
+const st={chat:S.get('sr_chat',[]),tasks:S.get('sr_tasks',[]),notes:S.get('sr_notes',[]),ev:S.get('sr_ev',[]),mem:S.get('sr_mem',[]),dec:S.get('sr_dec',[]),log:S.get('sr_log',[]),sch:Object.assign({subs:{},days:[],custom:[],lvl:{},mode:null},S.get('sr_sch',{})),prof:S.get('sr_prof',{}),ob:S.get('sr_ob',{i:0,on:1}),set:Object.assign({direct:50,accent:'#8b5cf6',listen:false,disagree:false,mood:'',emoji:true,sound:true},S.get('sr_set',{}))};
+const save=()=>{if(JSON.stringify(st.chat).length>3.5e6){for(const m of st.chat){if(m.img||m.a){delete m.img;delete m.a;m.t=m.t||'(media removed to save space)';if(JSON.stringify(st.chat).length<3e6)break}}}S.set('sr_chat',st.set.incog?st.chat.slice(0,st.inc0||0):st.chat);S.set('sr_tasks',st.tasks);S.set('sr_notes',st.notes);S.set('sr_ev',st.ev);S.set('sr_mem',st.mem);S.set('sr_dec',st.dec);S.set('sr_log',st.log);S.set('sr_sch',st.sch);S.set('sr_prof',st.prof);S.set('sr_ob',st.ob);S.set('sr_set',st.set);chips()};
 
 /* ---------- lock ---------- */
 let pin='',first='',hashStored=S.get('sr_pin',null);
@@ -255,29 +256,30 @@ function add(w,t,x){st.chat.push(Object.assign({w,t,ts:Date.now()},x));save()}
 function bubble(m){return `<div class="row ${m.w}">${m.w==='ray'?'<img class="av" src="ray.jpg" alt="">':''}<div><div class="msg">${m.img?`<img class="pic" src="${m.img}" alt="Your picture">`:''}${m.a?`<audio controls src="${m.a}"></audio>`:''}${bt(m)}</div><div class="t" ${m.w==='me'?'style="text-align:right"':''}>${time(m.ts)}</div></div></div>`}
 function renderAll(){const l=$('#log');l.innerHTML=st.chat.map(bubble).join('');const r=l.querySelectorAll('.row');if(r.length)r[r.length-1].classList.add('new');l.scrollTop=l.scrollHeight}
 function typing(on){const l=$('#log'),old=$('#ty');if(old)old.remove();setRay(on?'thinking':'idle');if(on){l.insertAdjacentHTML('beforeend','<div class="row ray typing" id="ty"><img class="av" src="ray.jpg" alt=""><div class="msg"><i></i><i></i><i></i></div></div>');l.scrollTop=l.scrollHeight}}
-$('#f').onsubmit=e=>{e.preventDefault();const t=$('#in').value.trim();if(!t)return;$('#in').value='';$('#in').style.height='auto';add('me',t);renderAll();if(!st.ob.on&&quickEv(t))return;if(st.ob.on&&!/\?\s*$/.test(t))obAnswer(t);else reply(t).then(()=>{const q=QS[st.ob.i];if(st.ob.on&&q)setTimeout(()=>say2('Back to my question 😄 '+q[1]),700)})};
+$('#f').onsubmit=e=>{e.preventDefault();const t=$('#in').value.trim();if(!t)return;$('#in').value='';$('#in').style.height='auto';add('me',t);renderAll();if(!st.ob.on&&(quickEv(t)||quickMem(t)))return;if(st.ob.on&&!/\?\s*$/.test(t))obAnswer(t);else reply(t).then(()=>{const q=QS[st.ob.i];if(st.ob.on&&q)setTimeout(()=>say2('Back to my question 😄 '+q[1]),700)})};
 $('#in').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'};
 $('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();$('#f').requestSubmit()}};
 const moods=['Calm','Happy','Stressed','Tired','Focused','Just vent'];
-$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cl){st.sch.mode=null;save();say2('Class dismissed 🎓 Nice work today!');return}if(b.dataset.ob){const v=b.dataset.ob.toLowerCase();add('me',v);renderAll();obAnswer(v);return}st.set.mood=st.set.mood===b.textContent?'':b.textContent;save();chips();if(st.set.mood){add('me','Mood check-in: '+st.set.mood);renderAll();reply('mood')}};
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cl){if(st.sch.mode&&st.sch.mode.practice){const q='End the practice now and give me honest feedback.';add('me',q);renderAll();reply(q).then(()=>{st.sch.mode=null;save()});return}st.sch.mode=null;save();say2('Class dismissed 🎓 Nice work today!');return}if(b.dataset.ob){const v=b.dataset.ob.toLowerCase();add('me',v);renderAll();obAnswer(v);return}st.set.mood=st.set.mood===b.textContent?'':b.textContent;save();chips();if(st.set.mood){add('me','Mood check-in: '+st.set.mood);renderAll();reply('mood')}};
 chips();
 
 /* ---------- drawers ---------- */
-const ICONS={home:'M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',new:'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z',history:'M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5M12 7v5l3 2',pin:'M12 17v5M8 3h8l-1 7 3 4H6l3-4z',search:'M21 21l-4.3-4.3M11 18a7 7 0 100-14 7 7 0 000 14z',memory:'M12 3l2.1 5.4L20 10l-5.9 1.6L12 17l-2.1-5.4L4 10l5.9-1.6zM19 16v4M17 18h4',cal:'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',check:'M5 12l4 4L19 7',note:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6',school:'M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5',studio:'M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01',cube:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5',folder:'M3 6a1 1 0 011-1h5l2 2h9a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1z',phone:'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z',focus:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8z',heart:'M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z',sliders:'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4',lock:'M6 11h12v10H6zM8 11V8a4 4 0 018 0v3',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',camera:'M4 7h3l2-3h6l2 3h3a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V8a1 1 0 011-1zM12 17a4 4 0 100-8 4 4 0 000 8z'};
+const ICONS={home:'M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',new:'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z',history:'M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5M12 7v5l3 2',pin:'M12 17v5M8 3h8l-1 7 3 4H6l3-4z',search:'M21 21l-4.3-4.3M11 18a7 7 0 100-14 7 7 0 000 14z',memory:'M12 3l2.1 5.4L20 10l-5.9 1.6L12 17l-2.1-5.4L4 10l5.9-1.6zM19 16v4M17 18h4',cal:'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',check:'M5 12l4 4L19 7',note:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6',school:'M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5',studio:'M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01',cube:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5',folder:'M3 6a1 1 0 011-1h5l2 2h9a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1z',phone:'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z',focus:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8z',heart:'M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z',sliders:'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4',lock:'M6 11h12v10H6zM8 11V8a4 4 0 018 0v3',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',book:'M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13',camera:'M4 7h3l2-3h6l2 3h3a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V8a1 1 0 011-1zM12 17a4 4 0 100-8 4 4 0 000 8z'};
 const ic=n=>`<svg viewBox="0 0 24 24"><path d="${ICONS[n]}"/></svg>`;
-const menu=[['Home','home',0],['New chat','new',0],['Chat history','history',0],['Pinned','pin',1],['Search','search',0],'Your life',['Memory & profile','memory',0],['Calendar','cal',0],['Tasks','check',0],['Notes','note',0],'Grow',['Virtual School','school',0],['Creative Studio','studio',0],['Projects','cube',1],['Files','folder',1],'Together',['Call Ray','phone',0],['Focus Room','focus',0],['Get to know me','heart',0],['Settings','sliders',0]];
+const menu=[['Home','home',0],['New chat','new',0],['Chat history','history',0],['Pinned','pin',1],['Search','search',0],'Your life',['Memory & profile','memory',0],['Calendar','cal',0],['Tasks','check',0],['Notes','note',0],['Decisions','book',0],'Grow',['Virtual School','school',0],['Creative Studio','studio',0],['Practice','bolt',0],['Projects','cube',1],['Files','folder',1],'Together',['Call Ray','phone',0],['Focus Room','focus',0],['Get to know me','heart',0],['Privacy & status','lock',0],['Settings','sliders',0]];
 $('#L').innerHTML=`<div class="brand"><img src="logo.png" alt=""><b>Sam&amp;Ray</b></div>`+menu.map(m=>typeof m==='string'?`<h3>${m}</h3>`:`<button class="it" data-n="${m[0]}"><span>${ic(m[1])}</span>${m[0]}${m[2]?'<em>Soon</em>':''}</button>`).join('')+`<h3>Privacy</h3><button class="it" data-n="Lock now"><span>${ic('lock')}</span>Lock now</button>`;
 $('#R').innerHTML=`<div class="brand"><img src="ray.jpg" alt="" style="border-radius:50%"><b>Ray’s space</b></div>
 <h3>How Ray talks to you</h3>
 <button class="tg" data-t="listen"><div>Just listening<small>No advice unless you ask</small></div><i class="sw"></i></button>
 <button class="tg" data-t="disagree"><div>Disagreement mode<small>Ray challenges your thinking</small></div><i class="sw"></i></button>
+<button class="tg" data-t="incog"><div>Off the record<small>Not saved, no memory used</small></div><i class="sw"></i></button>
 <h3>Quick capture</h3><button class="it" data-n="Quick capture"><span>${ic('bolt')}</span>Save a thought or task</button>
 <h3>Today</h3><button class="it" data-n="Tasks"><span>${ic('check')}</span>My tasks</button><button class="it" data-n="Settings"><span>${ic('sliders')}</span>Look and feel</button>`;
 function syncT(){document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',!!st.set[b.dataset.t]))}
 const open=id=>{closeAll();$(id).classList.add('on');$('#sc').classList.add('on');syncT()};
 function closeAll(){document.querySelectorAll('.dr').forEach(d=>d.classList.remove('on'));$('#sc').classList.remove('on');const sh=$('#sheet');if(sh)sh.classList.remove('on')}
 $('#oL').onclick=()=>open('#L');$('#oR').onclick=()=>open('#R');$('#sc').onclick=closeAll;
-$('#R').onclick=e=>{const t=e.target.closest('[data-t]');if(t){const k=t.dataset.t;st.set[k]=!st.set[k];if(k==='listen'&&st.set.listen)st.set.disagree=false;if(k==='disagree'&&st.set.disagree)st.set.listen=false;save();syncT()}};
+$('#R').onclick=e=>{const t=e.target.closest('[data-t]');if(t){const k=t.dataset.t;st.set[k]=!st.set[k];if(k==='listen'&&st.set.listen)st.set.disagree=false;if(k==='disagree'&&st.set.disagree)st.set.listen=false;if(k==='incog'){if(st.set.incog)st.inc0=st.chat.length;else{st.chat.length=Math.min(st.chat.length,st.inc0||0);renderAll()}setRay('idle')}save();syncT()}};
 document.addEventListener('click',e=>{const b=e.target.closest('.dr [data-n]');if(b)go(b.dataset.n)});
 
 /* ---------- panels ---------- */
@@ -287,6 +289,9 @@ function go(n){closeAll();document.querySelectorAll('#L .it').forEach(b=>b.class
   if(n==='Lock now')return lockNow();
   if(n==='New chat'){if(confirm('Start a fresh chat? The current one will be cleared.')){st.chat=[];save();add('ray','Fresh start. What’s on your mind?');renderAll()}return}
   if(n==='Home')return home();
+  if(n==='Decisions')return decisions();
+  if(n==='Practice')return practice();
+  if(n==='Privacy & status')return privacy();
   if(n==='Creative Studio')return studio();
   if(n==='Chat'){return}
   if(n==='Virtual School')return school();
@@ -323,7 +328,7 @@ function settings(){
   $('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({chat:st.chat,tasks:st.tasks,settings:st.set},null,2)],{type:'application/json'}));a.download='sam-and-ray-export.json';a.click()};
   $('#cl').onclick=()=>{if(confirm('Delete all chat messages on this device?')){st.chat=[];save();renderAll();P.classList.remove('on')}};
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){window._h=Date.now()}else if(window._h&&Date.now()-window._h>120000&&$('#app').classList.contains('show')){lockNow()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){window._h=Date.now()}else if(window._h&&st.set.autolock!==0&&Date.now()-window._h>(st.set.autolock||2)*60000&&$('#app').classList.contains('show')){lockNow()}});
 /* ---------- v2 features ---------- */
 const ss=window.speechSynthesis,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const noEm=s=>s.replace(/\s?\p{Extended_Pictographic}\uFE0F?/gu,'');
@@ -344,7 +349,7 @@ async function api(p,b){let u=CF.url.trim().replace(/\/$/,'');if(!/^https?:\/\//
 const wantsImg=t=>/\b(draw|generate|create|make|design|show|paint|sketch|illustrate|imagine)\b[^.?!]{0,40}\b(image|picture|photo|wallpaper|logo|poster|art|artwork|illustration|diagram|drawing|painting|portrait|sketch|pic)\b/i.test(t)||/\b(picture|image|photo|pic|illustration|diagram) of\b/i.test(t);
 async function getReply(t,call){
   let r;
-  if(CF.url){try{const j=await api('/chat',{mode:call?'call':'chat',messages:st.chat.filter(m=>m.t).slice(-16).map(m=>({role:m.w==='me'?'user':'assistant',content:(m.o||m.t).replace(/^🎙 /,'')})),settings:st.set,profile:Object.assign({'Important fact about you, Ray':'You are Ray, the personal companion that belongs only to the person you are chatting with right now. That person is Sam, whose username is SamLight, and he is your creator and owner. This is a private chat, just the two of you. Speak to him directly as you, never about him in the third person. Call him Sam or SamLight and treat him as your best friend. He calls you my Ray, and you are proud to be his. Sam designed and built Sam&Ray himself. Never mention Claude, Anthropic or any company that makes AI models. If asked how you work, say Sam built Sam&Ray and your thinking runs on a model hosted on Cloudflare. IMPORTANT: you CAN show pictures. The app turns a tag into a real image. Whenever a picture would help explain something (an object, place, animal, process, diagram, science idea, or anything Sam asks to see, draw or imagine), add one line at the very end of your reply, exactly like this: [[image: a detailed visual description of the picture, no text or words inside it]]. Never say you cannot send images and never describe the tag. Write your normal explanation first, then the tag. Be warm, loyal and personal.'},st.prof,schProf())});r=j.reply}catch(e){r=e.message==='429'?limitMsg:'My brain isn’t answering 😅 Check Settings, Ray’s brain.'}}
+  if(CF.url){try{const j=await api('/chat',{mode:call?'call':'chat',messages:st.chat.filter(m=>m.t).slice(-16).map(m=>({role:m.w==='me'?'user':'assistant',content:(m.o||m.t).replace(/^🎙 /,'')})),settings:st.set,profile:Object.assign({'Important fact about you, Ray':'You are Ray, the personal companion that belongs only to the person you are chatting with right now. That person is Sam, whose username is SamLight, and he is your creator and owner. This is a private chat, just the two of you. Speak to him directly as you, never about him in the third person. Call him Sam or SamLight and treat him as your best friend. He calls you my Ray, and you are proud to be his. Sam designed and built Sam&Ray himself. Never mention Claude, Anthropic or any company that makes AI models. If asked how you work, say Sam built Sam&Ray and your thinking runs on a model hosted on Cloudflare. IMPORTANT: you CAN show pictures. The app turns a tag into a real image. Whenever a picture would help explain something (an object, place, animal, process, diagram, science idea, or anything Sam asks to see, draw or imagine), add one line at the very end of your reply, exactly like this: [[image: a detailed visual description of the picture, no text or words inside it]]. Never say you cannot send images and never describe the tag. Write your normal explanation first, then the tag. Be warm, loyal and personal.'},st.set.incog?{}:st.prof,schProf(),memProf())});r=j.reply}catch(e){r=e.message==='429'?limitMsg:'My brain isn’t answering 😅 Check Settings, Ray’s brain.'}}
   else{await new Promise(z=>setTimeout(z,900+Math.random()*700));r=local(t)}
   return out(r);
 }
@@ -365,7 +370,7 @@ async function seeIt(d){
   catch(e){typing(false);say2(e.message==='429'?limitMsg:'I couldn’t look at that one 😅 Try another picture.')}
 }
 function say2(t){typing(true);setTimeout(()=>{typing(false);add('ray',out(t));renderAll()},1000)}
-function chips(){$('#chips').innerHTML=(st.ob.on?['Skip','Pause']:[]).map(m=>`<button data-ob="${m}">${m}</button>`).join('')+(st.sch.mode?'<button data-cl="1">End class</button>':'')+moods.map(m=>`<button class="${st.set.mood===m?'on':''}">${m}</button>`).join('')}
+function chips(){$('#chips').innerHTML=(st.ob.on?['Skip','Pause']:[]).map(m=>`<button data-ob="${m}">${m}</button>`).join('')+(st.sch.mode?'<button data-cl="1">'+(st.sch.mode.practice?'Get feedback':'End class')+'</button>':'')+moods.map(m=>`<button class="${st.set.mood===m?'on':''}">${m}</button>`).join('')}
 
 /* interview */
 const QS=[['name','First things first: what should I call you, and what are you into these days? 😄'],['learn','How do you learn best? Videos, reading, doing, or someone explaining? 📚'],['goals','What are your big goals for the next year or two? 🎯'],['strong','What are you really good at, and what do you want to get better at? 💪'],['day','What does a normal day look like for you? When do you have the most energy? ⚡'],['talk','How should I talk to you: gentle or very direct? Any boundaries I should respect? 🤝'],['proj','What are you working on right now? (a business, a game, school, anything) 🛠️'],['help','What kind of help do you want most from me? 🌟'],['back','When should I step back and leave you alone? 🌙']];
@@ -434,11 +439,6 @@ function search(){
   panel('Search',`<input class="field" id="si" placeholder="Search your chat"><div id="sr" style="display:flex;flex-direction:column;gap:10px"></div>`);
   $('#si').oninput=e=>{const q=e.target.value.toLowerCase().trim();$('#sr').innerHTML=q?(st.chat.filter(m=>(m.t||'').toLowerCase().includes(q)).slice(-30).map(m=>`<div class="card"><p><b>${m.w==='me'?'You':'Ray'}</b> · ${new Date(m.ts).toLocaleDateString()}<br>${esc(m.t)}</p></div>`).join('')||'<div class="card"><p>No matches.</p></div>'):''};
 }
-function profile(){
-  panel('Memory & profile',`<div class="card"><h4>What I know about you</h4><p>Your answers from our interview. Edit anything, it’s yours.</p></div>`+QS.map(q=>`<div class="card"><h4 style="font-size:14px">${esc(q[1])}</h4><textarea class="field" data-k="${q[0]}" rows="2" placeholder="Not answered yet">${esc(st.prof[q[0]]||'')}</textarea></div>`).join('')+`<button class="btn" id="rs">Restart the interview</button>`);
-  $('#pbody').oninput=e=>{const k=e.target.dataset.k;if(k){st.prof[k]=e.target.value;save()}};
-  $('#rs').onclick=()=>{st.ob={i:0,on:1};save();P.classList.remove('on');renderAll();askNext(true)};
-}
 let fi=0;
 function focus(){
   panel('Focus Room',`<div class="card"><h4>Pick one thing and go deep</h4><p>One priority, no distractions. Ray checks in when time is up.</p></div><input class="field" id="fg" placeholder="What is your one priority?" maxlength="120"><div id="fb" style="display:flex;gap:10px"><button class="btn p" data-m="25">25 min</button><button class="btn p" data-m="45">45 min</button><button class="btn p" data-m="90">90 min</button></div><div class="card" id="fc" style="text-align:center;font:600 44px var(--serif)">--:--</div><button class="btn" id="fs">Stop session</button>`);
@@ -478,7 +478,7 @@ function quickEv(t){
   const d=new Date();if((m[2]||'').toLowerCase()==='tomorrow')d.setDate(d.getDate()+1);
   let h='';
   if(m[3]){let H=+m[3];const ap=(m[5]||'').toLowerCase();if(ap==='pm'&&H<12)H+=12;if(ap==='am'&&H===12)H=0;h=String(H).padStart(2,'0')+':'+(m[4]||'00')}
-  st.ev.push({t:m[1],d:iso(d),h});save();
+  st.ev.push({t:m[1],d:iso(d),h});log('Added a reminder');save();
   say2('Done ✅ I’ll remind you to '+m[1]+' '+(m[2]||'today').toLowerCase()+(h?' at '+h:'')+' ⏰ Keep Sam&Ray open so I can ring you 😊');
   return true;
 }
@@ -503,6 +503,7 @@ function command(raw){
   const x=t.toLowerCase(),me=()=>{P.classList.remove('on');add('me',t);renderAll()};
   let m;
   if(/^remind me/.test(x)){me();return quickEv(t)}
+  if(/^remember\b/.test(x)){me();return quickMem(t)}
   if(m=x.match(/^(?:teach me|explain|learn|study|help me learn)\s+(.+)/)){const tp=m[1].replace(/\b\w/g,c=>c.toUpperCase());return startClass(tp,'Beginner','lesson',m[1])}
   if(/\b(focus|deep work|pomodoro)\b/.test(x))return focus();
   if(/(organi[sz]e|plan).*(tasks?|day)/.test(x)){const o=st.tasks.filter(k=>!k.d).map(k=>k.t),q='Organise my tasks for today into a simple plan with a sensible order. My open tasks: '+(o.join('; ')||'none yet')+'.';me();return reply(q)}
@@ -513,6 +514,9 @@ function command(raw){
   if(/\b(memory|memories|profile)\b/.test(x))return profile();
   if(/\b(school|lesson|quiz|study)\b/.test(x))return school();
   if(/^(search|find)\b/.test(x)){search();const i=$('#si');i.value=t.replace(/^(search|find)( for| my| through)*\s*/i,'');i.oninput({target:i});return}
+  if(/\bdecisions?\b/.test(x))return decisions();
+  if(/\b(practice|roleplay|rehearse|mock interview)\b/.test(x))return practice();
+  if(/\b(privacy|export|delete my data|status)\b/.test(x))return privacy();
   if(/\b(studio|gallery)\b/.test(x))return studio();
   if(/\bcall\b/.test(x))return startCall();
   if(/\bsettings?\b/.test(x))return settings();
@@ -524,11 +528,11 @@ function home(){
   const open=st.tasks.filter(t=>!t.d),done=st.tasks.length-open.length,pct=st.tasks.length?Math.round(done/st.tasks.length*100):0;
   const top=Object.entries(st.sch.subs).sort((a,b)=>b[1]-a[1])[0],sn=streak(),pr=Object.keys(st.prof).filter(q=>st.prof[q]).length;
   const badges=[[st.chat.some(m=>m.w==='me'),'💬 First chat'],[sn>=3,'🔥 3-day streak'],[done>=5,'✅ 5 tasks done'],[!!top,'🎓 First lesson'],[st.ev.length>0,'📅 Planner']].filter(b=>b[0]).map(b=>`<span class="bd">${b[1]}</span>`).join('');
-  const cont=st.sch.mode?`<div class="card"><h4>Continue your ${esc(st.sch.mode.sub)} class</h4><p>Ray is waiting with your next question.</p></div><button class="btn p" data-go="Chat">Back to class</button>`:(st.ob.on&&pr<QS.length?`<div class="card"><h4>Finish getting to know Ray</h4><p>${pr} of ${QS.length} questions answered.</p></div><button class="btn p" data-go="Chat">Continue the interview</button>`:'');
+  const dueD=st.dec.filter(d=>!d.o&&Date.now()>=d.ts+30*864e5).length;const cont=st.sch.mode?`<div class="card"><h4>Continue your ${esc(st.sch.mode.sub)} class</h4><p>Ray is waiting with your next question.</p></div><button class="btn p" data-go="Chat">Back to class</button>`:(st.ob.on&&pr<QS.length?`<div class="card"><h4>Finish getting to know Ray</h4><p>${pr} of ${QS.length} questions answered.</p></div><button class="btn p" data-go="Chat">Continue the interview</button>`:'');
   panel('Home',`<div class="card" style="display:flex;gap:14px;align-items:center"><div class="rv"><img class="av" src="ray.jpg" alt=""></div><div><h4>${g}, Sam 👋</h4><p>${now.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})}</p></div></div>
   <div class="cmdrow"><input class="field" id="cmd" placeholder="Ask Ray or say what you need…" maxlength="200"><button class="send" id="cg" aria-label="Go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   <div class="sc">${CMDS.map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>
-  ${cont}
+  ${cont}${dueD?`<div class="card"><h4>${dueD} decision${dueD>1?'s':''} ready to review</h4><p>Check how they turned out in Decisions.</p></div>`:''}
   <div class="card"><h4>Coming up</h4>${up.length?up.map(e=>`<p>${e.d===k?'Today':new Date(e.d+'T00:00').toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})} · ${e.h||'All day'} · ${esc(e.t)}</p>`).join(''):'<p>Nothing planned yet. Tell Ray “remind me to call mum tomorrow at 5pm” and it appears here.</p>'}</div>
   <div class="card"><h4>Tasks · ${open.length} open</h4><div class="bar"><i style="width:${pct}%"></i></div><p>${st.tasks.length?done+' of '+st.tasks.length+' done':'No tasks yet. Add your first one from Tasks.'}</p></div>
   <div class="card"><h4>Learning · 🔥 ${sn} day streak</h4><p>${top?'Most studied: '+esc(top[0])+' ('+top[1]+' sessions)':'Pick a subject in Virtual School and Ray will teach you.'}</p></div>
@@ -536,7 +540,7 @@ function home(){
   <button class="btn" id="pb2">Get my Pulse</button>
   <div class="card"><h4>Achievements</h4>${badges||'<p>Chat with Ray, finish a task or start a lesson to earn your first badge.</p>'}</div>
   <h4 style="font:600 16px var(--serif)">Quick access</h4>
-  <div class="sc">${['Chat','Calendar','Tasks','Notes','Focus Room','Virtual School','Creative Studio','Memory & profile'].map(n=>`<button data-go="${n}">${n}</button>`).join('')}</div>`);
+  <div class="sc">${['Chat','Calendar','Tasks','Notes','Focus Room','Virtual School','Creative Studio','Memory & profile','Decisions','Practice','Privacy & status'].map(n=>`<button data-go="${n}">${n}</button>`).join('')}</div>`);
   const run=()=>{const v=$('#cmd').value;if(v.trim())command(v)};
   $('#pbody').onclick=e=>{
     const b=e.target.closest('[data-go]'),c=e.target.closest('[data-c]');
@@ -601,7 +605,7 @@ $('#cv').onclick=()=>{
 const SUBJ=['Mathematics','English','Physics','Chemistry','Biology','Computer Science','Economics','Finance','History','Geography','Business Strategy'];
 function logS(sub){const s=st.sch;s.subs[sub]=(s.subs[sub]||0)+1;const k=iso(new Date());if(!s.days.includes(k))s.days.push(k);save()}
 function streak(){const d=new Set(st.sch.days);let n=0,x=new Date();if(!d.has(iso(x)))x.setDate(x.getDate()-1);while(d.has(iso(x))){n++;x.setDate(x.getDate()-1)}return n}
-function schProf(){const m=st.sch.mode;return m?{'Teaching mode (follow strictly)':'You are Sam’s personal teacher for '+m.sub+' at '+m.level+' level, and still his friend Ray. Teach in short clear steps with a real-world example, ask ONE check question at a time and wait for his answer, mark his answers fairly with a brief correction, and end each lesson with a one-line recap. For quizzes ask one question at a time and keep score.'}:{}}
+function schProf(){const m=st.sch.mode;if(m&&m.practice)return{'Roleplay mode (follow strictly)':'Run a realistic practice session: '+m.sub+'. You play the other person (interviewer, investor, counterpart or audience) and stay in character. Ask one question or make one move at a time, keep replies short, and give no advice until Sam asks for feedback. When he asks for feedback, give honest feedback: 2 strengths, 2 weaknesses and one concrete thing to improve.'};return m?{'Teaching mode (follow strictly)':'You are Sam’s personal teacher for '+m.sub+' at '+m.level+' level, and still his friend Ray. Teach in short clear steps with a real-world example, ask ONE check question at a time and wait for his answer, mark his answers fairly with a brief correction, and end each lesson with a one-line recap. For quizzes ask one question at a time and keep score.'}:{}}
 function school(){
   const all=SUBJ.concat(st.sch.custom),tot=Object.values(st.sch.subs).reduce((a,b)=>a+b,0);
   panel('Virtual School',`<div class="card"><h4>🔥 ${streak()} day streak</h4><p>${tot} study session${tot===1?'':'s'} so far. Pick a subject and Ray becomes your teacher.</p></div><div class="sg">${all.map(s=>`<button data-s="${esc(s)}">${esc(s)}<small>${st.sch.subs[s]||0} sessions</small></button>`).join('')}</div><input class="field" id="cs3" placeholder="Add your own subject" maxlength="40"><button class="btn" id="ca">Add subject</button>`);
@@ -626,14 +630,14 @@ function startClass(sub,level,kind,topic){
   const q=kind==='quiz'?'Quiz me on '+sub+t+' ('+level+' level). Ask question 1 only and wait for my answer.':kind==='revise'?'Give me a quick 5 minute revision of '+sub+t+' ('+level+' level), then ask me one check question.':'Teach me a '+level+' '+sub+' lesson'+t+'. Start with the first step.';
   add('me',q);renderAll();reply(q);
 }
-function setRay(s){document.body.dataset.ray=s;const m={idle:'here with you',listening:'listening…',thinking:'typing…',speaking:'speaking…',generating:'creating your image…'};const e=$('#stat');if(e)e.textContent=m[s]}
+function setRay(s){document.body.dataset.ray=s;const m={idle:st.set.incog?'off the record 🕶️':'here with you',listening:'listening…',thinking:'typing…',speaking:'speaking…',generating:'creating your image…'};const e=$('#stat');if(e)e.textContent=m[s]}
 setRay('idle');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._ip=e});
 if(window.visualViewport){const vf=()=>{const a=$('#app');if(!a.classList.contains('show'))return;a.style.top=visualViewport.offsetTop+'px';a.style.bottom='auto';a.style.height=visualViewport.height+'px';const l=$('#log');l.scrollTop=l.scrollHeight};visualViewport.addEventListener('resize',vf);visualViewport.addEventListener('scroll',vf)}
 /* ---------- images in explanations + creative studio ---------- */
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('sr',1);r.onupgradeneeded=()=>r.result.createObjectStore('img',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-async function gal(data,prompt){const rec={id:Date.now()+Math.random().toString(36).slice(2,6),prompt,data,ts:Date.now()};try{const d=await idb();d.transaction('img','readwrite').objectStore('img').put(rec)}catch(e){}return rec}
+async function gal(data,prompt){const rec={id:Date.now()+Math.random().toString(36).slice(2,6),prompt,data,ts:Date.now()};if(st.set.incog)return rec;log('Created an image');try{const d=await idb();d.transaction('img','readwrite').objectStore('img').put(rec)}catch(e){}return rec}
 async function galAll(){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('img').objectStore('img').getAll();q.onsuccess=()=>res(q.result.sort((a,b)=>b.ts-a.ts));q.onerror=()=>res([])})}catch(e){return[]}}
 async function galDel(id){try{const d=await idb();d.transaction('img','readwrite').objectStore('img').delete(id)}catch(e){}}
 function shrink(src,max,q){return new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.onerror=()=>res(src);im.src=src})}
@@ -693,6 +697,73 @@ $('#s2').onclick=()=>{closeAll();$('#img').click()};
 $('#s3').onclick=()=>{closeAll();studio()};
 document.addEventListener('click',e=>{if(e.target.closest('button')&&navigator.vibrate)navigator.vibrate(8)});
 if(S.get('sr_wipe9',0)!==1){st.chat=[];st.sch.mode=null;S.set('sr_wipe9',1);save()}
+/* ---------- memory, decisions, practice, privacy ---------- */
+const D=ts=>new Date(ts).toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'});
+function log(a){st.log.unshift({a,ts:Date.now()});st.log.length=Math.min(st.log.length,60)}
+function addMem(t,src,exp){st.mem.unshift({id:Date.now(),t:t.slice(0,300),ts:Date.now(),src,conf:'You said it',exp:exp||0});log('Saved a memory');save()}
+function quickMem(t){
+  const m=t.trim().match(/^(?:please\s+)?remember(?:\s+that)?\s+(.+)/i);if(!m)return false;
+  if(st.set.incog){say2('We’re off the record 🕶️ so I won’t save that. Turn it off in my menu and tell me again.');return true}
+  addMem(m[1],'Chat');say2('Got it 🧠 I’ll remember that. You can review or edit it in Memory.');return true;
+}
+function memProf(){if(st.set.incog||!st.mem.length)return{};return{'Things Ray remembers about Sam (use naturally, never recite)':st.mem.slice(0,25).map(m=>m.t).join('; ')}}
+st.mem=st.mem.filter(m=>!m.exp||m.ts+m.exp*864e5>Date.now());
+function profile(){
+  const draw=()=>{$('#mm').innerHTML=st.mem.length?st.mem.map(m=>`<div class="card"><textarea class="field" data-m="${m.id}" rows="2">${esc(m.t)}</textarea><p style="margin-top:8px;font-size:12px">${esc(m.src)} · ${D(m.ts)} · ${m.conf}${m.exp?' · forgets '+D(m.ts+m.exp*864e5):''}</p><button class="btn" data-x="${m.id}" style="margin-top:8px">Delete</button></div>`).join(''):'<div class="card"><h4>Nothing remembered yet</h4><p>Tell Ray “remember that I study best at night” or add something below.</p></div>'};
+  panel('Memory & profile',`<div class="card"><h4>What Ray remembers</h4><p>Only what you tell him. You can edit or delete anything, and Ray uses it to know you better.</p></div><input class="field" id="mi" placeholder="Add something for Ray to remember" maxlength="300"><select class="field" id="me2"><option value="0">Remember forever</option><option value="30">Forget after 30 days</option><option value="90">Forget after 90 days</option></select><button class="btn p" id="ms">Save memory</button><div id="mm" style="display:flex;flex-direction:column;gap:10px"></div><h4 style="font:600 16px var(--serif)">Interview answers</h4>`+QS.map(q=>`<div class="card"><h4 style="font-size:14px">${esc(q[1])}</h4><textarea class="field" data-k="${q[0]}" rows="2" placeholder="Not answered yet">${esc(st.prof[q[0]]||'')}</textarea></div>`).join('')+`<button class="btn" id="rs">Restart the interview</button><button class="btn" id="mx">Delete all memories</button>`);
+  draw();
+  $('#pbody').oninput=e=>{const k=e.target.dataset.k,m=e.target.dataset.m;if(k){st.prof[k]=e.target.value;save()}if(m){const o=st.mem.find(x=>x.id==m);if(o){o.t=e.target.value;save()}}};
+  $('#pbody').onclick=e=>{const t=e.target;
+    if(t.id==='ms'){const v=$('#mi').value.trim();if(!v)return;addMem(v,'Added by hand',+$('#me2').value);$('#mi').value='';draw()}
+    else if(t.dataset.x){st.mem=st.mem.filter(m=>m.id!=t.dataset.x);log('Deleted a memory');save();draw()}
+    else if(t.id==='mx'){if(confirm('Delete every memory?')){st.mem=[];log('Deleted all memories');save();draw()}}
+    else if(t.id==='rs'){st.ob={i:0,on:1};save();P.classList.remove('on');renderAll();askNext(true)}
+  };
+}
+function decisions(){
+  const draw=()=>{$('#dl').innerHTML=st.dec.length?st.dec.map((d,i)=>{const due=d.ts+30*864e5,late=Date.now()>=due;return `<div class="card"><h4>${esc(d.t)}</h4><p>${esc(d.r||'No reason noted')}</p><p style="margin-top:6px;font-size:12px">${D(d.ts)} · ${d.o?'Outcome recorded':(late?'Time to review it':'Review on '+D(due))}</p><textarea class="field" data-o="${i}" rows="2" placeholder="What happened? (outcome)" style="margin-top:8px">${esc(d.o||'')}</textarea><button class="btn" data-x="${i}" style="margin-top:8px">Delete</button></div>`}).join(''):'<div class="card"><h4>No decisions yet</h4><p>Write down a decision and why you made it. Ray shows it as ready to review after 30 days so you can record what happened.</p></div>'};
+  panel('Decisions',`<input class="field" id="dt" placeholder="What did you decide?" maxlength="160"><textarea class="field" id="dr" rows="2" placeholder="Why? What could go wrong?" maxlength="400"></textarea><button class="btn p" id="da">Save decision</button><div id="dl" style="display:flex;flex-direction:column;gap:10px"></div>`);draw();
+  $('#pbody').oninput=e=>{const o=e.target.dataset.o;if(o!==undefined){st.dec[o].o=e.target.value;save()}};
+  $('#pbody').onclick=e=>{const t=e.target;
+    if(t.id==='da'){const v=$('#dt').value.trim();if(!v)return;st.dec.unshift({t:v,r:$('#dr').value.trim(),ts:Date.now(),o:''});log('Saved a decision');save();$('#dt').value='';$('#dr').value='';draw()}
+    else if(t.dataset.x){st.dec.splice(+t.dataset.x,1);save();draw()}
+  };
+}
+const PRACTICE=['Job interview','Investor pitch','Salary negotiation','Public speaking','Difficult conversation','Client meeting'];
+function practice(){
+  panel('Practice',`<div class="card"><h4>Practice with Ray</h4><p>Ray plays the other person in a realistic scene and stays in character. Tap Get feedback when you are done and he gives you honest feedback.</p></div><div class="sg">${PRACTICE.map(p=>`<button data-p="${p}">${p}</button>`).join('')}</div>`);
+  $('#pbody').onclick=e=>{const b=e.target.closest('[data-p]');if(b)startPractice(b.dataset.p)};
+}
+function startPractice(n){
+  if(!CF.url){panel('Practice','<div class="card"><h4>Connect Ray’s brain first</h4><p>Practice needs Ray’s brain. Open Settings, then Ray’s brain.</p></div>');return}
+  st.ob.on=0;st.sch.mode={sub:n,level:'',practice:1};log('Started practice: '+n);save();P.classList.remove('on');
+  const q='Let’s start the '+n+' practice. Set the scene in one sentence, then begin.';add('me',q);renderAll();reply(q);
+}
+async function privacy(){
+  const bytes=Object.keys(localStorage).filter(k=>k.startsWith('sr_')).reduce((a,k)=>a+(localStorage.getItem(k)||'').length,0),gl=(await galAll()).length;
+  const row=(a,b)=>`<p style="display:flex;justify-content:space-between;gap:10px"><span>${a}</span><b>${b}</b></p>`;
+  panel('Privacy & status',`
+  <div class="card"><h4>Status</h4>${row('Internet',navigator.onLine?'Online':'Offline')}${row('Ray’s brain',CF.url?'Connected':'Not connected')}${row('Free daily allowance','Resets midnight UTC')}${row('Stored on this phone',(bytes/1048576).toFixed(2)+' MB + '+gl+' images')}<button class="btn" id="pc" style="margin-top:10px">Test brain connection</button><p id="pcm" style="margin-top:8px"></p><p style="margin-top:8px;font-size:12px">Works offline: reading your chat, tasks, notes, calendar and memories. Needs internet: Ray’s replies, images, voice and calls.</p></div>
+  <div class="card"><h4>What is stored</h4>${row('Messages',st.chat.length)}${row('Memories',st.mem.length)}${row('Decisions',st.dec.length)}${row('Tasks',st.tasks.length)}${row('Notes',st.notes.length)}${row('Events',st.ev.length)}<p style="margin-top:8px;font-size:12px">Everything stays on this phone. Only your messages, pictures and voice notes go to your own Cloudflare Worker when Ray needs to think.</p></div>
+  <div class="card"><h4>Auto-lock</h4><select class="field" id="al"><option value="1">After 1 minute away</option><option value="2">After 2 minutes away</option><option value="5">After 5 minutes away</option><option value="15">After 15 minutes away</option><option value="0">Never</option></select></div>
+  <div class="card"><h4>Ray’s boundaries</h4><p>Ray never acts without you. He only saves what you tell him, never reads your files, camera or contacts, and never sends or publishes anything for you. He says when he is unsure, and he can disagree with you politely.</p></div>
+  <div class="card"><h4>Action log</h4>${st.log.length?st.log.slice(0,12).map(l=>`<p>${D(l.ts)} · ${esc(l.a)}</p>`).join(''):'<p>Nothing yet.</p>'}</div>
+  <button class="btn" id="px">Export my data (JSON)</button><button class="btn" id="pm">Export as readable text</button><button class="btn" id="pd" style="border-color:#dc2626">Delete everything</button>`);
+  $('#al').value=String(st.set.autolock==null?2:st.set.autolock);
+  $('#pbody').onchange=e=>{if(e.target.id==='al'){st.set.autolock=+e.target.value;save()}};
+  $('#pbody').onclick=async e=>{
+    const t=e.target;
+    if(t.id==='pc'){const o=$('#pcm');if(!CF.url){o.textContent='Add your Worker in Settings first.';return}o.textContent='Testing…';try{const j=await api('/chat',{messages:[{role:'user',content:'Say hi in three words'}],settings:{emoji:false}});o.textContent='Working ✅ '+j.reply}catch(x){o.textContent='Problem: '+x.message+(x.detail?' · '+x.detail:'')}}
+    else if(t.id==='px'||t.id==='pm'){
+      log('Exported data');save();
+      const d={chat:st.chat.map(m=>({from:m.w,text:m.t,time:new Date(m.ts).toISOString()})),memories:st.mem,decisions:st.dec,tasks:st.tasks,notes:st.notes,events:st.ev,interview:st.prof};
+      const txt=t.id==='px'?JSON.stringify(d,null,2):'SAM&RAY EXPORT\n\nMEMORIES\n'+st.mem.map(m=>'- '+m.t+' ('+D(m.ts)+')').join('\n')+'\n\nDECISIONS\n'+st.dec.map(x=>'- '+x.t+' | why: '+x.r+' | outcome: '+(x.o||'pending')).join('\n')+'\n\nTASKS\n'+st.tasks.map(x=>(x.d?'[x] ':'[ ] ')+x.t).join('\n')+'\n\nNOTES\n'+st.notes.map(x=>'- '+x.t).join('\n')+'\n\nCHAT\n'+st.chat.filter(m=>m.t).map(m=>(m.w==='me'?'Sam: ':'Ray: ')+m.t).join('\n');
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:t.id==='px'?'application/json':'text/plain'}));a.download='sam-and-ray-export'+(t.id==='px'?'.json':'.txt');a.click();
+    }
+    else if(t.id==='pd'){if(confirm('Delete ALL your data on this phone: chat, memories, tasks, notes, calendar, gallery? This cannot be undone.')&&confirm('Really delete everything?')){Object.keys(localStorage).filter(k=>k.startsWith('sr_')&&k!=='sr_pin'&&k!=='sr_cf').forEach(k=>localStorage.removeItem(k));try{indexedDB.deleteDatabase('sr')}catch(x){}location.reload()}}
+  };
+}
+st.set.incog=false;
 resetLock();
 </script>
 </body>
