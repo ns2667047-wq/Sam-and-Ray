@@ -274,7 +274,7 @@ async function api(p,b){let u=CF.url.trim().replace(/\/$/,'');if(!/^https?:\/\//
 const wantsImg=t=>/\b(draw|generate|create|make|design|show)\b[^.?!]{0,40}\b(image|picture|photo|wallpaper|logo|poster|art|illustration)\b/i.test(t);
 async function getReply(t,call){
   let r;
-  if(CF.url){try{const j=await api('/chat',{mode:call?'call':'chat',messages:st.chat.filter(m=>m.t).slice(-16).map(m=>({role:m.w==='me'?'user':'assistant',content:m.t.replace(/^🎙 /,'')})),settings:st.set,profile:Object.assign({'Important fact about you, Ray':'Sam Light is your creator and your best friend. He designed Sam&Ray and built it with help from Claude, an AI assistant made by Anthropic, who wrote the code. You live in the Sam&Ray app and your replies run on a model hosted on Cloudflare. When Sam asks who made you, answer with this, warmly.'},st.prof)});r=j.reply}catch(e){r=e.message==='429'?limitMsg:'My brain isn’t answering 😅 Check Settings, Ray’s brain.'}}
+  if(CF.url){try{const j=await api('/chat',{mode:call?'call':'chat',messages:st.chat.filter(m=>m.t).slice(-16).map(m=>({role:m.w==='me'?'user':'assistant',content:m.t.replace(/^🎙 /,'')})),settings:st.set,profile:Object.assign({'Important fact about you, Ray':'You are Ray, the personal companion that belongs only to the person you are chatting with right now. That person is Sam, whose username is SamLight, and he is your creator and owner. This is a private chat, just the two of you. Speak to him directly as you, never about him in the third person. Call him Sam or SamLight and treat him as your best friend. He calls you my Ray, and you are proud to be his. He designed Sam&Ray and built it with help from Claude, an AI assistant made by Anthropic, who wrote the code. Your replies run on a model hosted on Cloudflare. Be warm, loyal and personal.'},st.prof)});r=j.reply}catch(e){r=e.message==='429'?limitMsg:'My brain isn’t answering 😅 Check Settings, Ray’s brain.'}}
   else{await new Promise(z=>setTimeout(z,900+Math.random()*700));r=local(t)}
   return out(r);
 }
@@ -282,7 +282,7 @@ async function reply(t){
   if(wantsImg(t)){
     if(!CF.url)return say2('I can create images once my brain is connected in Settings 🎨');
     typing(true);
-    try{const j=await api('/image',{prompt:t});typing(false);add('ray',out('Here you go 🎨 Want me to change anything?'),{img:j.image});renderAll()}
+    try{const j=await api('/image',{prompt:imgPrompt(t)});typing(false);add('ray',out('Here you go 🎨 Want me to change anything?'),{img:j.image});renderAll()}
     catch(e){typing(false);say2(e.message==='429'?limitMsg:'I couldn’t make that image 😅 Try again in a moment.')}
     return;
   }
@@ -390,6 +390,8 @@ function focus(){
   $('#fs').onclick=()=>{clearInterval(fi);$('#fc').textContent='--:--'};
 }
 
+const imgPrompt=t=>t.replace(/\b(please|can you|could you|would you|ray|make me|make|draw me|draw|generate|create|design|show me|an?|the|image|picture|photo|of)\b/gi,' ').replace(/\s+/g,' ').trim()+', highly detailed, sharp focus, vibrant colors, dramatic cinematic lighting, professional digital art, 4k';
+$('#log').onclick=e=>{const i=e.target.closest('.pic');if(!i)return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:12px';o.innerHTML='<img src="'+i.src+'" alt="" style="max-width:100%;max-height:100%;border-radius:12px">';o.onclick=()=>o.remove();document.body.appendChild(o)};
 resetLock();
 </script>
 </body>
