@@ -196,6 +196,10 @@ button:active,.it:active{transform:scale(.97)}
 .msg.pm{padding:0;background:none;border:0;max-width:78%}.pm .pic{margin:0;border-radius:20px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.45)}
 .skel{width:230px;height:230px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(110deg,#121638 30%,#1c2150 50%,#121638 70%);background-size:200% 100%;animation:sh 1.4s linear infinite;color:var(--mu);font-size:13px}
 @keyframes sh{to{background-position:-200% 0}}
+#rpv{display:none;margin:0 12px;padding:8px 36px 8px 12px;border-left:3px solid var(--c);background:var(--s1);border-radius:12px;font-size:13px;color:var(--mu);position:relative;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rpv.on{display:block}#rpv b{display:block;color:var(--c);font-size:12px}#rpv button{position:absolute;right:10px;top:8px;color:var(--mu)}
+.qt{border-left:3px solid var(--c);background:rgba(0,0,0,.2);padding:6px 10px;border-radius:8px;margin-bottom:6px;font-size:13px;opacity:.92}.qt b{display:block;color:var(--c);font-size:12px}
+.row{touch-action:pan-y}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -209,7 +213,7 @@ button:active,.it:active{transform:scale(.97)}
   <div id="lmsg"></div>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad"></div>
-  <small style="color:var(--mu);opacity:.7">Version 13 · chats, planner & habits</small>
+  <small style="color:var(--mu);opacity:.7">Version 15 · reply, editor & video</small>
 </section>
 
 <div id="app">
@@ -220,6 +224,7 @@ button:active,.it:active{transform:scale(.97)}
   </header>
   <main id="log"></main>
   <div class="chips" id="chips"></div>
+  <div id="rpv"></div>
   <form id="f">
     <button type="button" class="ib" id="plus" aria-label="Add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="img" accept="image/*" hidden><input type="file" id="cam" accept="image/*" capture="environment" hidden><textarea id="in" rows="1" placeholder="Talk to Ray…" aria-label="Message"></textarea><button type="button" class="ib" id="mic" aria-label="Record a voice note"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
     <button class="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -270,10 +275,10 @@ function lockNow(){if(cl.on)endCall();closeAll();$('#app').classList.remove('sho
 /* ---------- chat ---------- */
 const time=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 function add(w,t,x){st.chat.push(Object.assign({w,t,ts:Date.now()},x));const c=cur();c.ts=Date.now();if(w==='me'&&t&&(c.title==='New chat'||c.title==='Chat'))c.title=t.replace(/\s+/g,' ').slice(0,34);save()}
-function bubble(m){return `<div class="row ${m.w}">${m.w==='ray'?'<img class="av" src="ray.jpg" alt="">':''}<div><div class="msg ${m.img&&!m.t?'pm':''}">${m.img?`<img class="pic" src="${m.img}" alt="Your picture">`:''}${m.a?`<audio controls src="${m.a}"></audio>`:''}${bt(m)}</div><div class="t" ${m.w==='me'?'style="text-align:right"':''}>${time(m.ts)}</div></div></div>`}
+function bubble(m){return `<div class="row ${m.w}" data-ts="${m.ts}">${m.w==='ray'?'<img class="av" src="ray.jpg" alt="">':''}<div><div class="msg ${m.img&&!m.t?'pm':''}">${m.re?'<div class="qt"><b>'+(m.re.w==='me'?'You':'Ray')+'</b>'+esc(m.re.t)+'</div>':''}${m.img?`<img class="pic" src="${m.img}" alt="Your picture">`:''}${m.a?`<audio controls src="${m.a}"></audio>`:''}${bt(m)}</div><div class="t" ${m.w==='me'?'style="text-align:right"':''}>${time(m.ts)}</div></div></div>`}
 function renderAll(){const l=$('#log');l.innerHTML=st.chat.map(bubble).join('');const r=l.querySelectorAll('.row');if(r.length)r[r.length-1].classList.add('new');l.scrollTop=l.scrollHeight}
 function typing(on){const l=$('#log'),old=$('#ty');if(old)old.remove();setRay(on?'thinking':'idle');if(on){l.insertAdjacentHTML('beforeend','<div class="row ray typing" id="ty"><img class="av" src="ray.jpg" alt=""><div class="msg"><i></i><i></i><i></i></div></div>');l.scrollTop=l.scrollHeight}}
-$('#f').onsubmit=e=>{e.preventDefault();const t=$('#in').value.trim();if(!t)return;$('#in').value='';$('#in').style.height='auto';add('me',t);renderAll();if(!st.ob.on&&(quickEv(t)||quickMem(t)||readLink(t)||planCal(t)))return;if(st.ob.on&&!/\?\s*$/.test(t))obAnswer(t);else reply(t).then(()=>{const q=QS[st.ob.i];if(st.ob.on&&q)setTimeout(()=>say2('Back to my question 😄 '+q[1]),700)})};
+$('#f').onsubmit=e=>{e.preventDefault();const t=$('#in').value.trim();if(!t)return;$('#in').value='';$('#in').style.height='auto';add('me',t,rp?{re:{w:rp.w,t:rp.t}}:undefined);clearRp();renderAll();if(!st.ob.on&&(quickEv(t)||quickMem(t)||readLink(t)||planCal(t)))return;if(st.ob.on&&!/\?\s*$/.test(t))obAnswer(t);else reply(t).then(()=>{const q=QS[st.ob.i];if(st.ob.on&&q)setTimeout(()=>say2('Back to my question 😄 '+q[1]),700)})};
 $('#in').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'};
 $('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();$('#f').requestSubmit()}};
 const moods=['Calm','Happy','Stressed','Tired','Focused','Just vent'];
@@ -334,13 +339,14 @@ function settings(){
   panel('Settings',`
   <div class="card"><h4>How direct should Ray be?</h4><p style="margin-bottom:10px">From gentle support to honest and blunt.</p><input type="range" id="dr" min="0" max="100" value="${st.set.direct}"><div class="rl"><span>Gentle</span><span>Very direct</span></div></div>
   <div class="card"><h4>Accent color</h4><p style="margin-bottom:12px">Changes highlights across the app.</p><div class="sw3" id="ac">${Object.keys(accents).map(c=>`<button style="background:${c}" data-a="${c}" class="${st.set.accent===c?'on':''}" aria-label="${accents[c]}"></button>`).join('')}</div></div>
-  <div class="card"><h4>Install as an app</h4><p style="margin-bottom:12px">Open Sam&amp;Ray full screen from your home screen, with no browser bar.</p><button class="btn" id="inst">Install Sam&amp;Ray</button><p id="imsg" style="margin-top:10px"></p></div>
+  <div class="card"><h4>Install as an app</h4><p style="margin-bottom:12px">Open Sam&amp;Ray full screen from your home screen, with no browser bar.</p><button class="btn" id="inst">Install Sam&amp;Ray</button><button class="btn" id="upd" style="margin-top:10px">Get the latest version</button><p id="imsg" style="margin-top:10px"></p></div>
   <div class="card"><h4>Ray’s brain</h4><p style="margin-bottom:12px">Connect your Cloudflare Worker so Ray can think, create images, understand voice notes and pictures.</p><input class="field" id="cu" placeholder="Worker URL (https://…workers.dev)" value="${esc(CF.url)}" autocapitalize="off"><input class="field" id="ck" type="password" placeholder="Access key" value="${esc(CF.key)}" style="margin-top:10px"><button class="btn p" id="cb2" style="margin-top:10px">Save and test</button><p id="cmsg" style="margin-top:10px"></p></div>
   <button class="tg ${st.set.emoji?'on':''}" id="em"><div>Ray uses emojis<small>Ray chats with emojis so you can feel his mood</small></div><i class="sw"></i></button>
   <div class="card"><h4>Passcode</h4><p style="margin-bottom:12px">Stored as a hash on this device only.</p><button class="btn" id="cp">Change passcode</button></div>
   <div class="card"><h4>Your data</h4><p style="margin-bottom:12px">Everything lives on this device for now.</p><button class="btn" id="ex">Export my data</button><button class="btn" id="cl" style="margin-top:10px">Clear this chat</button></div>`);
   $('#dr').oninput=e=>{st.set.direct=+e.target.value;save()};
   $('#ac').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;st.set.accent=b.dataset.a;save();applyAccent();document.querySelectorAll('#ac button').forEach(x=>x.classList.toggle('on',x===b))};
+  $('#upd').onclick=async()=>{try{for(const x of await navigator.serviceWorker.getRegistrations())await x.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.href=location.pathname+'?v='+Date.now()};
   $('#inst').onclick=()=>{const m=$('#imsg');if(window._ip){window._ip.prompt()}else{m.textContent=matchMedia('(display-mode: standalone)').matches?'Already installed ✅':'In Chrome tap the ⋮ menu, then “Install app” or “Add to Home screen”.'}};
   $('#cb2').onclick=async()=>{CF={url:$('#cu').value.trim(),key:$('#ck').value.trim()};S.set('sr_cf',CF);const o=$('#cmsg');o.textContent='Testing…';try{const j=await api('/chat',{messages:[{role:'user',content:'Say hi in one short sentence'}],settings:st.set});o.textContent='Connected ✅ Ray says: '+j.reply}catch(e){o.textContent='Could not connect ('+e.message+(e.detail?': '+e.detail:'')+')'}};
   $('#em').onclick=e=>{st.set.emoji=!st.set.emoji;save();e.currentTarget.classList.toggle('on',st.set.emoji)};
@@ -369,7 +375,7 @@ async function api(p,b){let u=CF.url.trim().replace(/\/$/,'');if(!/^https?:\/\//
 const wantsImg=t=>/\b(draw|generate|create|make|design|show|paint|sketch|illustrate|imagine)\b[^.?!]{0,40}\b(image|picture|photo|wallpaper|logo|poster|art|artwork|illustration|diagram|drawing|painting|portrait|sketch|pic)\b/i.test(t)||/\b(picture|image|photo|pic|illustration|diagram) of\b/i.test(t);
 async function getReply(t,call){
   let r;
-  if(CF.url){try{const j=await api('/chat',{mode:call?'call':'chat',messages:st.chat.filter(m=>m.t).slice(-16).map(m=>({role:m.w==='me'?'user':'assistant',content:(m.o||m.t).replace(/^🎙 /,'')})),settings:st.set,profile:Object.assign({'Important fact about you, Ray':'You are Ray, the personal companion that belongs only to the person you are chatting with right now. That person is Sam, whose username is SamLight, and he is your creator and owner. This is a private chat, just the two of you. Speak to him directly as you, never about him in the third person. Call him Sam or SamLight and treat him as your best friend. He calls you my Ray, and you are proud to be his. Sam designed and built Sam&Ray himself. Never mention Claude, Anthropic or any company that makes AI models. If asked how you work, say Sam built Sam&Ray and your thinking runs on a model hosted on Cloudflare. IMPORTANT: you CAN show pictures. The app turns a tag into a real image. Whenever a picture would help explain something (an object, place, animal, process, diagram, science idea, or anything Sam asks to see, draw or imagine), add one line at the very end of your reply, exactly like this: [[image: a detailed visual description of the picture, no text or words inside it]]. Never say you cannot send images and never describe the tag. Write your normal explanation first, then the tag. Be warm, loyal and personal.'},st.set.incog?{}:st.prof,schProf(),memProf())});r=j.reply}catch(e){r=e.message==='429'?limitMsg:'My brain isn’t answering 😅 Check Settings, Ray’s brain.'}}
+  if(CF.url){try{const j=await api('/chat',{mode:call?'call':'chat',messages:st.chat.filter(m=>m.t).slice(-16).map(m=>({role:m.w==='me'?'user':'assistant',content:(m.re?'[Replying to: “'+m.re.t.slice(0,150)+'”] ':'')+(m.o||m.t).replace(/^🎙 /,'')})),settings:st.set,profile:Object.assign({'Important fact about you, Ray':'You are Ray, the personal companion that belongs only to the person you are chatting with right now. That person is Sam, whose username is SamLight, and he is your creator and owner. This is a private chat, just the two of you. Speak to him directly as you, never about him in the third person. Call him Sam or SamLight and treat him as your best friend. He calls you my Ray, and you are proud to be his. Sam designed and built Sam&Ray himself. Never mention Claude, Anthropic or any company that makes AI models. If asked how you work, say Sam built Sam&Ray and your thinking runs on a model hosted on Cloudflare. IMPORTANT: you CAN show pictures. The app turns a tag into a real image. Whenever a picture would help explain something (an object, place, animal, process, diagram, science idea, or anything Sam asks to see, draw or imagine), add one line at the very end of your reply, exactly like this: [[image: a detailed visual description of the picture, no text or words inside it]]. Never say you cannot send images and never describe the tag. Write your normal explanation first, then the tag. Be warm, loyal and personal.'},st.set.incog?{}:st.prof,schProf(),memProf())});r=j.reply}catch(e){r=e.message==='429'?limitMsg:'My brain isn’t answering 😅 Check Settings, Ray’s brain.'}}
   else{await new Promise(z=>setTimeout(z,900+Math.random()*700));r=local(t)}
   return out(r);
 }
@@ -468,7 +474,7 @@ function focus(){
 }
 
 const imgPrompt=t=>t.replace(/\b(please|can you|could you|would you|ray|make me|make|draw me|draw|generate|create|design|show me|an?|the|image|picture|photo|of)\b/gi,' ').replace(/\s+/g,' ').trim()+', highly detailed, sharp focus, rich vibrant colors, dramatic cinematic lighting, professional quality, 4k, no text, no words, no letters, no watermark';
-$('#log').onclick=e=>{const mb=e.target.closest('[data-more]');if(mb){const k=+mb.dataset.more;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);mb.previousElementSibling.classList.toggle('open');mb.textContent=OPEN.has(k)?'Show less':'Read more';return}const i=e.target.closest('.pic');if(!i)return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:12px';o.innerHTML='<img src="'+i.src+'" alt="" style="max-width:100%;max-height:85%;border-radius:12px"><a href="'+i.src+'" download="sam-and-ray.jpg" style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);padding:12px 26px;border-radius:99px;background:#2a2f6b;color:#fff;text-decoration:none">Save</a>';o.onclick=()=>o.remove();document.body.appendChild(o)};
+$('#log').onclick=e=>{const mb=e.target.closest('[data-more]');if(mb){const k=+mb.dataset.more;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);mb.previousElementSibling.classList.toggle('open');mb.textContent=OPEN.has(k)?'Show less':'Read more';return}const i=e.target.closest('.pic');if(!i)return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:12px';o.innerHTML='<img src="'+i.src+'" alt="" style="max-width:100%;max-height:85%;border-radius:12px"><a href="'+i.src+'" download="sam-and-ray.jpg" style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);padding:12px 26px;border-radius:99px;background:#2a2f6b;color:#fff;text-decoration:none">Save</a><button id="oe" style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);left:20px;padding:12px 22px;border-radius:99px;background:#2a2f6b;color:#fff">Edit</button>';o.onclick=()=>o.remove();document.body.appendChild(o);const oe=o.querySelector('#oe');if(oe)oe.onclick=ev=>{ev.stopPropagation();o.remove();openEd(i.src)}};
 /* ---------- calendar, reminders, home ---------- */
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let cm=new Date();cm.setDate(1);let cd=iso(new Date());
@@ -715,7 +721,7 @@ const OPEN=new Set();
 function bt(m){const t=m.t||'';if(t.length<420)return fmt(t);const o=OPEN.has(m.ts);return `<div class="clip ${o?'open':''}">${fmt(t)}</div><button class="more" data-more="${m.ts}">${o?'Show less':'Read more'}</button>`}
 $('#cam').onchange=$('#img').onchange;
 const shEl=document.createElement('div');shEl.className='sheet';shEl.id='sheet';
-shEl.innerHTML='<div class="grab"></div><button class="sh" id="s1">'+ic('camera')+'Camera</button><button class="sh" id="s2">'+ic('studio')+'Photos</button><button class="sh" id="s3">'+ic('memory')+'Create an image</button>';
+shEl.innerHTML='<div class="grab"></div><button class="sh" id="s1">'+ic('camera')+'Camera</button><button class="sh" id="s2">'+ic('studio')+'Photos</button><button class="sh" id="s3">'+ic('memory')+'Create an image</button><button class="sh" id="s4">'+ic('new')+'Edit a photo</button><button class="sh" id="s5">'+ic('folder')+'Video</button>';
 document.body.appendChild(shEl);
 $('#plus').onclick=()=>{$('#sheet').classList.add('on');$('#sc').classList.add('on')};
 $('#s1').onclick=()=>{closeAll();$('#cam').click()};
@@ -953,6 +959,105 @@ function showPlan(ev){
     else if(t.id==='pn')P.classList.remove('on');
   };
 }
+/* ---------- swipe to reply ---------- */
+let rp=null,sw0=null;
+function setRp(m){
+  rp={ts:m.ts,w:m.w,t:(m.t||(m.img?'📷 Photo':m.a?'🎙 Voice note':'')).slice(0,120)};
+  const e=$('#rpv');e.innerHTML='<b>'+(m.w==='me'?'You':'Ray')+'</b>'+esc(rp.t)+'<button aria-label="Cancel reply">✕</button>';e.classList.add('on');
+  $('#in').focus();if(navigator.vibrate)navigator.vibrate(12);
+}
+function clearRp(){rp=null;const e=$('#rpv');e.classList.remove('on');e.innerHTML=''}
+$('#rpv').onclick=e=>{if(e.target.closest('button'))clearRp()};
+const msgOf=r=>st.chat.find(x=>String(x.ts)===r.dataset.ts);
+$('#log').addEventListener('touchstart',e=>{const r=e.target.closest('.row[data-ts]');if(!r||e.touches.length!==1){sw0=null;return}sw0={r,x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,on:0}},{passive:true});
+$('#log').addEventListener('touchmove',e=>{
+  if(!sw0)return;
+  const dx=e.touches[0].clientX-sw0.x,dy=e.touches[0].clientY-sw0.y;
+  if(!sw0.on&&Math.abs(dy)>Math.abs(dx)+6){sw0=null;return}
+  if(dx>8)sw0.on=1;
+  if(sw0.on){sw0.dx=Math.max(0,Math.min(dx,90));sw0.r.style.transform='translateX('+sw0.dx+'px)'}
+},{passive:true});
+$('#log').addEventListener('touchend',()=>{
+  if(!sw0)return;
+  const r=sw0.r,go=sw0.dx>55;r.style.transition='transform .2s';r.style.transform='';setTimeout(()=>{r.style.transition=''},220);
+  if(go){const m=msgOf(r);if(m)setRp(m)}
+  sw0=null;
+});
+$('#log').addEventListener('dblclick',e=>{const r=e.target.closest('.row[data-ts]');if(!r)return;const m=msgOf(r);if(m)setRp(m)});
+
+/* ---------- photo editor ---------- */
+const ed={img:null,w:0,h:0,b:1,ct:1,s:1,sh:0,f:'',t:'',ts:8,pos:88,col:'#ffffff',rot:0,c:null};
+const EDF={Original:'',BW:'grayscale(1)',Warm:'sepia(.35) saturate(1.2)',Cool:'hue-rotate(15deg) saturate(1.1)',Vivid:'saturate(1.6) contrast(1.1)'};
+function openEd(src){
+  const im=new Image();
+  im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height));ed.img=im;ed.w=Math.round(im.width*k);ed.h=Math.round(im.height*k);Object.assign(ed,{b:1,ct:1,s:1,sh:0,f:'',t:'',ts:8,pos:88,col:'#ffffff',rot:0});edUI()};
+  im.onerror=()=>say2('I couldn’t open that photo 😅');
+  im.src=src;
+}
+function edSharp(x,W,H,a){
+  const s=x.getImageData(0,0,W,H),d=s.data,o=new Uint8ClampedArray(d),k=a*.9;
+  for(let y=1;y<H-1;y++)for(let i=1;i<W-1;i++){const p=(y*W+i)*4;for(let c=0;c<3;c++){o[p+c]=d[p+c]*(1+4*k)-k*(d[p+c-4]+d[p+c+4]+d[p+c-W*4]+d[p+c+W*4])}}
+  s.data.set(o);x.putImageData(s,0,0);
+}
+function edRender(){
+  const c=ed.c,x=c.getContext('2d',{willReadFrequently:true}),q=ed.rot%2,W=q?ed.h:ed.w,H=q?ed.w:ed.h;
+  c.width=W;c.height=H;
+  x.save();x.filter='brightness('+ed.b+') contrast('+ed.ct+') saturate('+ed.s+') '+ed.f;x.translate(W/2,H/2);x.rotate(ed.rot*Math.PI/2);x.drawImage(ed.img,-ed.w/2,-ed.h/2,ed.w,ed.h);x.restore();
+  if(ed.sh>0)edSharp(x,W,H,ed.sh);
+  if(ed.t){const fs=Math.round(W*ed.ts/100);x.font='bold '+fs+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=fs/6;x.strokeStyle=ed.col==='#000000'?'#fff':'#000';x.strokeText(ed.t,W/2,H*ed.pos/100,W*.94);x.fillStyle=ed.col;x.fillText(ed.t,W/2,H*ed.pos/100,W*.94)}
+}
+function edUI(){
+  const R=[['b','Brightness',50,150,100],['ct','Contrast',50,150,100],['s','Color',0,200,100],['sh','Clarity',0,100,0],['ts','Text size',3,16,8]];
+  panel('Photo editor',`<canvas id="edc" style="width:100%;border-radius:16px;background:#000"></canvas>
+  <div class="sc"><button data-auto="1">✨ Auto enhance</button><button data-rot="1">⟳ Rotate</button></div>
+  <div class="sc">${Object.keys(EDF).map(k=>`<button data-f="${k}">${k}</button>`).join('')}</div>
+  ${R.slice(0,4).map(r=>`<div class="card"><p style="display:flex;justify-content:space-between"><span>${r[1]}</span></p><input type="range" data-e="${r[0]}" min="${r[2]}" max="${r[3]}" value="${r[4]}"></div>`).join('')}
+  <div class="card"><h4>Add text</h4><input class="field" id="et2" placeholder="Type text for the photo" maxlength="60"><div class="sc" style="margin-top:10px"><button data-p="12">Top</button><button data-p="50">Middle</button><button data-p="88">Bottom</button><button data-c="#ffffff">White</button><button data-c="#ffe14d">Yellow</button><button data-c="#000000">Black</button></div><p style="margin-top:10px">Text size</p><input type="range" data-e="ts" min="3" max="16" value="8"></div>
+  <p style="color:var(--mu);font-size:12px">Clarity sharpens the photo on your phone. It doesn’t invent new detail the way AI upscalers do.</p>
+  <button class="btn p" id="eg">Send in chat</button><button class="btn" id="es">Save to gallery</button><button class="btn" id="ed2">Download</button>`);
+  ed.c=$('#edc');edRender();
+  $('#pbody').oninput=e=>{const t=e.target;if(t.dataset.e){const k=t.dataset.e;ed[k]=(k==='ts')?+t.value:+t.value/100;edRender()}else if(t.id==='et2'){ed.t=t.value;edRender()}};
+  $('#pbody').onclick=async e=>{
+    const t=e.target;
+    if(t.dataset.f!==undefined)ed.f=EDF[t.dataset.f];
+    else if(t.dataset.p)ed.pos=+t.dataset.p;
+    else if(t.dataset.c)ed.col=t.dataset.c;
+    else if(t.dataset.rot)ed.rot=(ed.rot+1)%4;
+    else if(t.dataset.auto){Object.assign(ed,{b:1.05,ct:1.15,s:1.12,sh:.6});document.querySelectorAll('#pbody [data-e]').forEach(r=>{const k=r.dataset.e;if(k!=='ts')r.value=Math.round(ed[k]*100)})}
+    else if(t.id==='eg'){const d=ed.c.toDataURL('image/jpeg',.92),sm=await shrink(d,720,.8);add('me','',{img:sm});log('Edited a photo');P.classList.remove('on');renderAll();return}
+    else if(t.id==='es'){await gal(ed.c.toDataURL('image/jpeg',.92),'Edited photo');t.textContent='Saved ✓';return}
+    else if(t.id==='ed2'){const a=document.createElement('a');a.href=ed.c.toDataURL('image/jpeg',.92);a.download='sam-and-ray-edit.jpg';a.click();return}
+    else return;
+    edRender();
+  };
+}
+/* ---------- video: Ray looks at key moments ---------- */
+async function onVideo(f){
+  const u=URL.createObjectURL(f),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;
+  await new Promise(r=>{v.onloadedmetadata=r;v.onerror=r;setTimeout(r,8000)});
+  const d=v.duration;
+  if(!d||!isFinite(d)||!v.videoWidth){URL.revokeObjectURL(u);say2('I couldn’t open that video 😅 Try an MP4 file.');return}
+  const marks=[.1,.35,.6,.85].map(p=>p*d),frames=[];
+  for(const t of marks){
+    await new Promise(r=>{v.onseeked=r;setTimeout(r,4000);v.currentTime=Math.min(t,d-.1)});
+    const k=Math.min(1,512/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);frames.push(c.toDataURL('image/jpeg',.6));
+  }
+  URL.revokeObjectURL(u);
+  add('me','🎬 Video · '+Math.round(d)+' sec',{img:frames[0]});renderAll();
+  if(!CF.url){say2('I can look at videos once my brain is connected in Settings 🎬');return}
+  typing(true);setRay('thinking');
+  try{
+    const ds=await Promise.all(frames.map((fr,i)=>api('/see',{image:fr.split(',')[1],question:'This is frame '+(i+1)+' of 4 from a video Sam sent, at about second '+Math.round(marks[i])+'. Describe what you see in one sentence.',mode:'call',emoji:false}).then(r=>r.reply).catch(()=>'(could not see this moment)')));
+    const j=await api('/chat',{mode:'chat',messages:[{role:'user',content:'Sam sent me a short video ('+Math.round(d)+' seconds). I looked at 4 moments:\n'+ds.map((x,i)=>(i+1)+'. '+x).join('\n')+'\n\nTell him what the video seems to show, as his friend. You can only see these moments, not the sound or everything in between, so say that briefly and do not invent details.'}],settings:st.set,profile:st.set.incog?{}:st.prof});
+    typing(false);log('Looked at a video');await showReply(j.reply);
+  }catch(e){typing(false);say2(e.message==='429'?limitMsg:'I couldn’t look at that video 😅 Try again in a moment.')}
+}
+const ei=document.createElement('input');ei.type='file';ei.accept='image/*';ei.hidden=true;ei.id='edin';document.body.appendChild(ei);
+const vi=document.createElement('input');vi.type='file';vi.accept='video/*';vi.hidden=true;vi.id='vfin';document.body.appendChild(vi);
+ei.onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openEd(URL.createObjectURL(f))};
+vi.onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)onVideo(f)};
+$('#s4').onclick=()=>{closeAll();ei.click()};
+$('#s5').onclick=()=>{closeAll();vi.click()};
 resetLock();
 </script>
 </body>
