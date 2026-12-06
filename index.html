@@ -213,7 +213,7 @@ button:active,.it:active{transform:scale(.97)}
   <div id="lmsg"></div>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad"></div>
-  <small style="color:var(--mu);opacity:.7">Version 18 · backup & allowance</small>
+  <small style="color:var(--mu);opacity:.7">Version 18 · backup, allowance & simple mode</small>
 </section>
 
 <div id="app">
@@ -231,7 +231,7 @@ button:active,.it:active{transform:scale(.97)}
   </form>
 </div>
 
-<section id="call"><div class="sky"></div><div class="cc"><button class="ib" id="cmin" aria-label="Minimize call"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><video id="vid" playsinline muted autoplay></video><div class="orb" id="orb"><img src="ray.jpg" alt="Ray"></div><div class="wv"><i></i><i style="animation-delay:.12s"></i><i style="animation-delay:.24s"></i><i style="animation-delay:.36s"></i><i style="animation-delay:.24s"></i><i style="animation-delay:.12s"></i><i></i></div><h2>Ray</h2><div id="ct">Connecting…</div><div id="cs" class="cap">Tap my picture to interrupt me.</div><div class="vx"><button class="cb" id="vflip">Flip camera</button><button class="cb" id="vlook">What is this?</button><button class="cb" id="vlive">Live: on</button></div></div><div class="ctl"><button class="cb" id="cm">Mute</button><button class="cb" id="cp2">Sound on</button><button class="cb" id="cv">Voice</button><button class="cb" id="cvid">Video</button><button class="cb end" id="ce">End call</button></div></section>
+<section id="call"><div class="sky"></div><div class="cc"><button class="ib" id="cmin" aria-label="Minimize call"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><video id="vid" playsinline muted autoplay></video><div class="orb" id="orb"><img src="ray.jpg" alt="Ray"></div><div class="wv"><i></i><i style="animation-delay:.12s"></i><i style="animation-delay:.24s"></i><i style="animation-delay:.36s"></i><i style="animation-delay:.24s"></i><i style="animation-delay:.12s"></i><i></i></div><h2>Ray</h2><div id="ct">Connecting…</div><div id="cs" class="cap">Tap my picture to interrupt me.</div><div class="vx"><button class="cb" id="vflip">Flip camera</button><button class="cb" id="vlook">What is this?</button><button class="cb" id="vlive">Live: off</button></div></div><div class="ctl"><button class="cb" id="cm">Mute</button><button class="cb" id="cp2">Sound on</button><button class="cb" id="cv">Voice</button><button class="cb" id="cvid">Video</button><button class="cb end" id="ce">End call</button></div></section>
 <div id="mini"><img src="ray.jpg" alt=""><span id="mt">Ray</span><button id="mm1">Mute</button><button id="me1">End</button></div>
 <div class="scrim" id="sc"></div>
 <nav class="dr" id="L" aria-label="Menu"></nav>
@@ -371,13 +371,14 @@ function local(t){
   if(/plan|idea|build|project/.test(x))return d>65?'Alright, honest version 😏 What’s the first small step, and what could stop you from taking it?':'Ooh, I like where this is going 🚀 What’s the first small step you could take today?';
   return d>65?'I hear you 👂 Honestly, I want more detail before I give an opinion. What’s the real goal here?':'I’m with you 😊 Tell me more, I want to understand it properly.';
 }
-const limitMsg='I’m out of free energy for today 😴 My daily allowance refills at midnight UTC.';
+const _n=new Date(),limitMsg='I’m out of free energy for today 😴 My brain refills at '+new Date(Date.UTC(_n.getUTCFullYear(),_n.getUTCMonth(),_n.getUTCDate()+1)).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' your time. Until then I can still chat in simple mode 😄';
 let CF=S.get('sr_cf',{url:'',key:''});
-async function api(p,b){let u=CF.url.trim().replace(/\/$/,'');if(!/^https?:\/\//.test(u))u='https://'+u;const r=await fetch(u+p,{method:'POST',headers:{'Content-Type':'application/json','X-Key':CF.key},body:JSON.stringify(b)});if(r.status===429){const x=useGet();x.n=10000;S.set('sr_use',x)}if(!r.ok){let m='';try{m=(await r.json()).error}catch(x){}const er=new Error(r.status);er.detail=m;throw er}useAdd(p,b&&b.mode);return r.json()}
+async function api(p,b){let u=CF.url.trim().replace(/\/$/,'');if(!/^https?:\/\//.test(u))u='https://'+u;const r=await fetch(u+p,{method:'POST',headers:{'Content-Type':'application/json','X-Key':CF.key},body:JSON.stringify(b)});if(r.status===429){const x=useGet();x.n=10000;S.set('sr_use',x)}if(!r.ok){let m='';try{m=(await r.json()).error}catch(x){}const er=new Error(r.status);er.detail=m;S.set('sr_last',{t:Date.now(),s:r.status,m:String(m).slice(0,240),p});throw er}{const u0=useGet();if(u0.n>=10000){u0.n=500;S.set('sr_use',u0)}}useAdd(p,b&&b.mode);return r.json()}
 const wantsImg=t=>/\b(draw|generate|create|make|design|show|paint|sketch|illustrate|imagine)\b[^.?!]{0,40}\b(image|picture|photo|wallpaper|logo|poster|art|artwork|illustration|diagram|drawing|painting|portrait|sketch|pic)\b/i.test(t)||/\b(picture|image|photo|pic|illustration|diagram) of\b/i.test(t);
 async function getReply(t,call){
   let r;
-  if(CF.url){try{const j=await api('/chat',{mode:call?'call':'chat',messages:st.chat.filter(m=>m.t).slice(-16).map(m=>({role:m.w==='me'?'user':'assistant',content:(m.re?'[Replying to: “'+m.re.t.slice(0,150)+'”] ':'')+(m.o||m.t).replace(/^🎙 /,'')})),settings:st.set,profile:Object.assign({'Important fact about you, Ray':'You are Ray, the personal companion that belongs only to the person you are chatting with right now. That person is Sam, whose username is SamLight, and he is your creator and owner. This is a private chat, just the two of you. Speak to him directly as you, never about him in the third person. Call him Sam or SamLight and treat him as your best friend. He calls you my Ray, and you are proud to be his. Sam designed and built Sam&Ray himself. Never mention Claude, Anthropic or any company that makes AI models. If asked how you work, say Sam built Sam&Ray and your thinking runs on a model hosted on Cloudflare. You live inside the Sam&Ray app, which has a built-in calendar, tasks, notes, habits, goals and a journal. If Sam wants something added to his calendar, tell him to say it like: add my birthday on December 4th to my calendar, and the app will build it for him to approve. Never say you cannot access his calendar. IMPORTANT: you CAN show pictures. The app turns a tag into a real image. Only when Sam asks to see, draw or imagine something, or when a picture really helps explain an idea (an object, place, animal, process, diagram or science idea), add one line at the very end of your reply, exactly like this: [[image: a detailed visual description of the picture, no text or words inside it]]. Do not add images to confirmations, reminders, scheduling or casual chat. Never say you cannot send images and never describe the tag. Write your normal explanation first, then the tag. Be warm, loyal and personal.'},st.set.incog?{}:st.prof,schProf(),memProf(),vibeProf())});r=j.reply}catch(e){r=e.message==='429'?limitMsg:'My brain isn’t answering 😅 Check Settings, Ray’s brain.'}}
+  if(CF.url&&useInfo().pct>=100&&Date.now()-S.get('sr_retry',0)<300000){r=liteReply(t,false)}
+  else if(CF.url){try{const j=await api('/chat',{mode:call?'call':'chat',messages:st.chat.filter(m=>m.t).slice(-16).map(m=>({role:m.w==='me'?'user':'assistant',content:(m.re?'[Replying to: “'+m.re.t.slice(0,150)+'”] ':'')+(m.o||m.t).replace(/^🎙 /,'')})),settings:st.set,profile:Object.assign({'Important fact about you, Ray':'You are Ray, the personal companion that belongs only to the person you are chatting with right now. That person is Sam, whose username is SamLight, and he is your creator and owner. This is a private chat, just the two of you. Speak to him directly as you, never about him in the third person. Call him Sam or SamLight and treat him as your best friend. He calls you my Ray, and you are proud to be his. Sam designed and built Sam&Ray himself. Never mention Claude, Anthropic or any company that makes AI models. If asked how you work, say Sam built Sam&Ray and your thinking runs on a model hosted on Cloudflare. You live inside the Sam&Ray app, which has a built-in calendar, tasks, notes, habits, goals and a journal. If Sam wants something added to his calendar, tell him to say it like: add my birthday on December 4th to my calendar, and the app will build it for him to approve. Never say you cannot access his calendar. IMPORTANT: you CAN show pictures. The app turns a tag into a real image. Only when Sam asks to see, draw or imagine something, or when a picture really helps explain an idea (an object, place, animal, process, diagram or science idea), add one line at the very end of your reply, exactly like this: [[image: a detailed visual description of the picture, no text or words inside it]]. Do not add images to confirmations, reminders, scheduling or casual chat. Never say you cannot send images and never describe the tag. Write your normal explanation first, then the tag. Be warm, loyal and personal.'},st.set.incog?{}:st.prof,schProf(),memProf(),vibeProf())});r=j.reply}catch(e){r=e.message==='429'?(S.set('sr_retry',Date.now()),liteReply(t,true)):'My brain isn’t answering 😅 Check Settings, Ray’s brain.'}}
   else{await new Promise(z=>setTimeout(z,900+Math.random()*700));r=local(t)}
   return out(r);
 }
@@ -781,7 +782,7 @@ async function privacy(){
   const row=(a,b)=>`<p style="display:flex;justify-content:space-between;gap:10px"><span>${a}</span><b>${b}</b></p>`;
   panel('Privacy & status',`
   <div class="card"><h4>Status</h4>${row('Internet',navigator.onLine?'Online':'Offline')}${row('Ray’s brain',CF.url?'Connected':'Not connected')}${row('Free daily allowance','Resets midnight UTC')}${row('Stored on this phone',(bytes/1048576).toFixed(2)+' MB + '+gl+' images')}<button class="btn" id="pc" style="margin-top:10px">Test brain connection</button><p id="pcm" style="margin-top:8px"></p><p style="margin-top:8px;font-size:12px">Works offline: reading your chat, tasks, notes, calendar and memories. Needs internet: Ray’s replies, images, voice and calls.</p></div>
-  <div class="card"><h4>Free AI allowance today</h4><div class="bar"><i style="width:${useInfo().pct}%"></i></div><p>About ${useInfo().pct}% used (my estimate). Chats and replies: ${useInfo().c['/chat']||0} · Pictures: ${useInfo().c['/image']||0} · Looks at photos or video: ${useInfo().c['/see']||0} · Voice notes: ${useInfo().c['/transcribe']||0}</p><p style="margin-top:8px;font-size:12px">Cloudflare doesn’t tell the app the exact number, so this is a rough estimate that resets at midnight UTC. Your Cloudflare dashboard shows the real figure.</p></div>
+  <div class="card"><h4>Free AI allowance today</h4><div class="bar"><i style="width:${useInfo().pct}%"></i></div><p>About ${useInfo().pct}% used (my estimate). Chats and replies: ${useInfo().c['/chat']||0} · Pictures: ${useInfo().c['/image']||0} · Looks at photos or video: ${useInfo().c['/see']||0} · Voice notes: ${useInfo().c['/transcribe']||0}</p><p style="margin-top:8px;font-size:12px">Cloudflare doesn’t tell the app the exact number, so this is a rough estimate that resets at midnight UTC. Your Cloudflare dashboard shows the real figure.</p>${(()=>{const l=S.get('sr_last',null);return l?`<p style="margin-top:8px;font-size:12px">Last error from Ray’s brain (${D(l.t)}): ${l.s} ${esc(l.m)}</p>`:''})()}</div>
   <div class="card"><h4>Backup and restore</h4><p>Your data lives only on this phone. A backup file lets you restore everything after a reset. It does not include your passcode or brain key.</p><p style="margin-top:8px">${st.set.lastBackup?'Last backup: '+D(st.set.lastBackup):'You have not made a backup yet.'}</p><label style="display:flex;align-items:center;gap:10px;color:var(--mu);font-size:14px;margin:10px 0"><input type="checkbox" id="bkg" checked> Include my image gallery (bigger file)</label><button class="btn p" id="bk">Back up now (download)</button><button class="btn" id="bs" style="margin-top:10px">Share backup (Drive, WhatsApp…)</button><button class="btn" id="rb" style="margin-top:10px">Restore from a backup file</button><input type="file" id="rf" accept=".json,application/json" hidden><p id="bkm" style="margin-top:10px"></p></div>
   <div class="card"><h4>What is stored</h4>${row('Messages',st.chat.length)}${row('Memories',st.mem.length)}${row('Decisions',st.dec.length)}${row('Tasks',st.tasks.length)}${row('Notes',st.notes.length)}${row('Events',st.ev.length)}<p style="margin-top:8px;font-size:12px">Everything stays on this phone. Only your messages, pictures and voice notes go to your own Cloudflare Worker when Ray needs to think.</p></div>
   <div class="card"><h4>Auto-lock</h4><select class="field" id="al"><option value="1">After 1 minute away</option><option value="2">After 2 minutes away</option><option value="5">After 5 minutes away</option><option value="15">After 15 minutes away</option><option value="0">Never</option></select></div>
@@ -847,7 +848,7 @@ async function doLink(u,q){
   try{const j=await api('/chat',{mode:'chat',messages:[{role:'user',content:prompt}],settings:st.set,profile:st.set.incog?{}:st.prof});typing(false);log('Read a link');await showReply(j.reply)}
   catch(e){typing(false);say2(e.message==='429'?limitMsg:'I couldn’t work on that link 😅 Try again in a moment.')}
 }
-const lv={on:1,prev:null,desc:null,last:0,n:0,c:null};
+const lv={on:0,prev:null,desc:null,last:0,n:0,c:null};
 function sig(){const v=$('#vid');if(!vs||!v.videoWidth)return null;const c=lv.c||(lv.c=document.createElement('canvas'));c.width=32;c.height=24;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,32,24);const d=x.getImageData(0,0,32,24).data,o=[];for(let i=0;i<d.length;i+=4)o.push((d[i]+d[i+1]+d[i+2])/3);return o}
 const dif=(a,b)=>{let t=0;for(let i=0;i<a.length;i++)t+=Math.abs(a[i]-b[i]);return t/a.length};
 setInterval(async()=>{
@@ -857,7 +858,7 @@ setInterval(async()=>{
   if(moving)return;
   if(lv.desc&&dif(lv.desc,cur)<16)return;
   if(Date.now()-lv.last<5000)return;
-  if(lv.n>=40){if(lv.n===40){lv.n++;say('I’ll stay quiet now to save my free energy. Tap What is this whenever you want me to look 😊')}return}
+  if(lv.n>=15){if(lv.n===15){lv.n++;say('I’ll stay quiet now to save my free energy. Tap What is this whenever you want me to look 😊')}return}
   lv.desc=cur;lv.last=Date.now();lv.n++;
   const f=frame();if(!f)return;
   try{cl.rc&&cl.rc.abort()}catch(e){}
@@ -1111,6 +1112,19 @@ async function restoreFrom(file){
   for(const [k,v] of Object.entries(o.ls)){if(k.startsWith('sr_')&&!BKSKIP.includes(k)&&typeof v==='string')localStorage.setItem(k,v)}
   if(Array.isArray(o.gallery)){try{const d=await idb(),tx=d.transaction('img','readwrite');o.gallery.forEach(g=>tx.objectStore('img').put(g));await new Promise(r=>{tx.oncomplete=r;tx.onerror=r})}catch(e){}}
   location.reload();
+}
+
+const JOKES=['Why did the phone go to school? To get smarter 😂','I told my WiFi a joke. It had no connection, so it didn’t get it 😅','Why don’t scientists trust atoms? They make up everything 🤣','What do you call a sleeping bull? A bulldozer 😴','My battery and I have one thing in common: we both run low at the worst times 🔋😂'];
+function liteReply(t,first){
+  const x=t.toLowerCase();let r;
+  if(/joke|funny|make me laugh/.test(x))r=JOKES[Math.random()*JOKES.length|0];
+  else if(/how are you|how r u|how are u|wassup|what.?s up/.test(x))r='I’m good bro 😄 just low on brainpower today. How are you?';
+  else if(/thank/.test(x))r='Anytime 🙌';
+  else if(/love you|miss you/.test(x))r='Aww, I’m here for you 🥹💙';
+  else if(/sad|tired|stress|anxious|down|bad day/.test(x))r='That sounds heavy 💙 I’m here. Tell me what happened?';
+  else if(/\?\s*$/.test(t))r='Good question 🤔 my smart brain is resting until it refills, so I can’t answer that properly right now. Ask me again after?';
+  else r=['Haha 😄 go on, I’m listening','Hmm okay, tell me more 👀','Say less, I’m with you 🙌','Interesting 🤔 what happened next?'][Math.random()*4|0];
+  return (first?limitMsg+'\n\n':'')+r;
 }
 const UC={'/chat':10,'/image':100,'/see':12,'/transcribe':20};
 function useGet(){const k=new Date().toISOString().slice(0,10);const u=S.get('sr_use',null);return(!u||u.d!==k)?{d:k,n:0,c:{}}:u}
