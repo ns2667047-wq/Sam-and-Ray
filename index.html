@@ -213,7 +213,7 @@ button:active,.it:active{transform:scale(.97)}
   <div id="lmsg"></div>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad"></div>
-  <small style="color:var(--mu);opacity:.7">Version 15 · reply, editor & video</small>
+  <small style="color:var(--mu);opacity:.7">Version 18 · backup & allowance</small>
 </section>
 
 <div id="app">
@@ -249,7 +249,7 @@ let convs0=S.get('sr_convs',null);if(!convs0)convs0=[{id:1,title:'Chat',msgs:st.
 delete st.chat;st.convs=convs0;st.cid=S.get('sr_cid',convs0[0].id);
 const cur=()=>st.convs.find(c=>c.id===st.cid)||st.convs[0];
 Object.defineProperty(st,'chat',{get(){return cur().msgs},set(v){cur().msgs=v},enumerable:true,configurable:true});
-const save=()=>{if(JSON.stringify(st.convs).length>3.5e6){outer:for(const c of st.convs)for(const m of c.msgs){if(m.img||m.a){delete m.img;delete m.a;m.t=m.t||'(media removed to save space)';if(JSON.stringify(st.convs).length<3e6)break outer}}}S.set('sr_convs',st.convs.map(c=>c.id===st.cid&&st.set.incog?Object.assign({},c,{msgs:c.msgs.slice(0,st.inc0||0)}):c));S.set('sr_cid',st.cid);S.set('sr_tasks',st.tasks);S.set('sr_notes',st.notes);S.set('sr_ev',st.ev);S.set('sr_mem',st.mem);S.set('sr_dec',st.dec);S.set('sr_log',st.log);S.set('sr_hab',st.hab);S.set('sr_goals',st.goals);S.set('sr_jr',st.jr);S.set('sr_sch',st.sch);S.set('sr_prof',st.prof);S.set('sr_ob',st.ob);S.set('sr_set',st.set);chips()};
+const save=()=>{if(window._restoring)return;if(JSON.stringify(st.convs).length>3.5e6){outer:for(const c of st.convs)for(const m of c.msgs){if(m.img||m.a){delete m.img;delete m.a;m.t=m.t||'(media removed to save space)';if(JSON.stringify(st.convs).length<3e6)break outer}}}S.set('sr_convs',st.convs.map(c=>c.id===st.cid&&st.set.incog?Object.assign({},c,{msgs:c.msgs.slice(0,st.inc0||0)}):c));S.set('sr_cid',st.cid);S.set('sr_tasks',st.tasks);S.set('sr_notes',st.notes);S.set('sr_ev',st.ev);S.set('sr_mem',st.mem);S.set('sr_dec',st.dec);S.set('sr_log',st.log);S.set('sr_hab',st.hab);S.set('sr_goals',st.goals);S.set('sr_jr',st.jr);S.set('sr_sch',st.sch);S.set('sr_prof',st.prof);S.set('sr_ob',st.ob);S.set('sr_set',st.set);chips()};
 
 /* ---------- lock ---------- */
 let pin='',first='',hashStored=S.get('sr_pin',null);
@@ -338,6 +338,7 @@ function applyAccent(){document.documentElement.style.setProperty('--ac',st.set.
 function settings(){
   panel('Settings',`
   <div class="card"><h4>How direct should Ray be?</h4><p style="margin-bottom:10px">From gentle support to honest and blunt.</p><input type="range" id="dr" min="0" max="100" value="${st.set.direct}"><div class="rl"><span>Gentle</span><span>Very direct</span></div></div>
+  <div class="card"><h4>Ray’s vibe</h4><p style="margin-bottom:10px">How Ray chats with you.</p><select class="field" id="vb"><option value="funny">Funny and playful</option><option value="warm">Warm and caring</option><option value="chill">Chill and short</option><option value="serious">Serious and focused</option></select></div>
   <div class="card"><h4>Accent color</h4><p style="margin-bottom:12px">Changes highlights across the app.</p><div class="sw3" id="ac">${Object.keys(accents).map(c=>`<button style="background:${c}" data-a="${c}" class="${st.set.accent===c?'on':''}" aria-label="${accents[c]}"></button>`).join('')}</div></div>
   <div class="card"><h4>Install as an app</h4><p style="margin-bottom:12px">Open Sam&amp;Ray full screen from your home screen, with no browser bar.</p><button class="btn" id="inst">Install Sam&amp;Ray</button><button class="btn" id="upd" style="margin-top:10px">Get the latest version</button><p id="imsg" style="margin-top:10px"></p></div>
   <div class="card"><h4>Ray’s brain</h4><p style="margin-bottom:12px">Connect your Cloudflare Worker so Ray can think, create images, understand voice notes and pictures.</p><input class="field" id="cu" placeholder="Worker URL (https://…workers.dev)" value="${esc(CF.url)}" autocapitalize="off"><input class="field" id="ck" type="password" placeholder="Access key" value="${esc(CF.key)}" style="margin-top:10px"><button class="btn p" id="cb2" style="margin-top:10px">Save and test</button><p id="cmsg" style="margin-top:10px"></p></div>
@@ -346,6 +347,7 @@ function settings(){
   <div class="card"><h4>Your data</h4><p style="margin-bottom:12px">Everything lives on this device for now.</p><button class="btn" id="ex">Export my data</button><button class="btn" id="cl" style="margin-top:10px">Clear this chat</button></div>`);
   $('#dr').oninput=e=>{st.set.direct=+e.target.value;save()};
   $('#ac').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;st.set.accent=b.dataset.a;save();applyAccent();document.querySelectorAll('#ac button').forEach(x=>x.classList.toggle('on',x===b))};
+  $('#vb').value=st.set.vibe||'funny';$('#vb').onchange=e=>{st.set.vibe=e.target.value;save()};
   $('#upd').onclick=async()=>{try{for(const x of await navigator.serviceWorker.getRegistrations())await x.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.href=location.pathname+'?v='+Date.now()};
   $('#inst').onclick=()=>{const m=$('#imsg');if(window._ip){window._ip.prompt()}else{m.textContent=matchMedia('(display-mode: standalone)').matches?'Already installed ✅':'In Chrome tap the ⋮ menu, then “Install app” or “Add to Home screen”.'}};
   $('#cb2').onclick=async()=>{CF={url:$('#cu').value.trim(),key:$('#ck').value.trim()};S.set('sr_cf',CF);const o=$('#cmsg');o.textContent='Testing…';try{const j=await api('/chat',{messages:[{role:'user',content:'Say hi in one short sentence'}],settings:st.set});o.textContent='Connected ✅ Ray says: '+j.reply}catch(e){o.textContent='Could not connect ('+e.message+(e.detail?': '+e.detail:'')+')'}};
@@ -371,11 +373,11 @@ function local(t){
 }
 const limitMsg='I’m out of free energy for today 😴 My daily allowance refills at midnight UTC.';
 let CF=S.get('sr_cf',{url:'',key:''});
-async function api(p,b){let u=CF.url.trim().replace(/\/$/,'');if(!/^https?:\/\//.test(u))u='https://'+u;const r=await fetch(u+p,{method:'POST',headers:{'Content-Type':'application/json','X-Key':CF.key},body:JSON.stringify(b)});if(!r.ok){let m='';try{m=(await r.json()).error}catch(x){}const er=new Error(r.status);er.detail=m;throw er}return r.json()}
+async function api(p,b){let u=CF.url.trim().replace(/\/$/,'');if(!/^https?:\/\//.test(u))u='https://'+u;const r=await fetch(u+p,{method:'POST',headers:{'Content-Type':'application/json','X-Key':CF.key},body:JSON.stringify(b)});if(r.status===429){const x=useGet();x.n=10000;S.set('sr_use',x)}if(!r.ok){let m='';try{m=(await r.json()).error}catch(x){}const er=new Error(r.status);er.detail=m;throw er}useAdd(p,b&&b.mode);return r.json()}
 const wantsImg=t=>/\b(draw|generate|create|make|design|show|paint|sketch|illustrate|imagine)\b[^.?!]{0,40}\b(image|picture|photo|wallpaper|logo|poster|art|artwork|illustration|diagram|drawing|painting|portrait|sketch|pic)\b/i.test(t)||/\b(picture|image|photo|pic|illustration|diagram) of\b/i.test(t);
 async function getReply(t,call){
   let r;
-  if(CF.url){try{const j=await api('/chat',{mode:call?'call':'chat',messages:st.chat.filter(m=>m.t).slice(-16).map(m=>({role:m.w==='me'?'user':'assistant',content:(m.re?'[Replying to: “'+m.re.t.slice(0,150)+'”] ':'')+(m.o||m.t).replace(/^🎙 /,'')})),settings:st.set,profile:Object.assign({'Important fact about you, Ray':'You are Ray, the personal companion that belongs only to the person you are chatting with right now. That person is Sam, whose username is SamLight, and he is your creator and owner. This is a private chat, just the two of you. Speak to him directly as you, never about him in the third person. Call him Sam or SamLight and treat him as your best friend. He calls you my Ray, and you are proud to be his. Sam designed and built Sam&Ray himself. Never mention Claude, Anthropic or any company that makes AI models. If asked how you work, say Sam built Sam&Ray and your thinking runs on a model hosted on Cloudflare. IMPORTANT: you CAN show pictures. The app turns a tag into a real image. Whenever a picture would help explain something (an object, place, animal, process, diagram, science idea, or anything Sam asks to see, draw or imagine), add one line at the very end of your reply, exactly like this: [[image: a detailed visual description of the picture, no text or words inside it]]. Never say you cannot send images and never describe the tag. Write your normal explanation first, then the tag. Be warm, loyal and personal.'},st.set.incog?{}:st.prof,schProf(),memProf())});r=j.reply}catch(e){r=e.message==='429'?limitMsg:'My brain isn’t answering 😅 Check Settings, Ray’s brain.'}}
+  if(CF.url){try{const j=await api('/chat',{mode:call?'call':'chat',messages:st.chat.filter(m=>m.t).slice(-16).map(m=>({role:m.w==='me'?'user':'assistant',content:(m.re?'[Replying to: “'+m.re.t.slice(0,150)+'”] ':'')+(m.o||m.t).replace(/^🎙 /,'')})),settings:st.set,profile:Object.assign({'Important fact about you, Ray':'You are Ray, the personal companion that belongs only to the person you are chatting with right now. That person is Sam, whose username is SamLight, and he is your creator and owner. This is a private chat, just the two of you. Speak to him directly as you, never about him in the third person. Call him Sam or SamLight and treat him as your best friend. He calls you my Ray, and you are proud to be his. Sam designed and built Sam&Ray himself. Never mention Claude, Anthropic or any company that makes AI models. If asked how you work, say Sam built Sam&Ray and your thinking runs on a model hosted on Cloudflare. You live inside the Sam&Ray app, which has a built-in calendar, tasks, notes, habits, goals and a journal. If Sam wants something added to his calendar, tell him to say it like: add my birthday on December 4th to my calendar, and the app will build it for him to approve. Never say you cannot access his calendar. IMPORTANT: you CAN show pictures. The app turns a tag into a real image. Only when Sam asks to see, draw or imagine something, or when a picture really helps explain an idea (an object, place, animal, process, diagram or science idea), add one line at the very end of your reply, exactly like this: [[image: a detailed visual description of the picture, no text or words inside it]]. Do not add images to confirmations, reminders, scheduling or casual chat. Never say you cannot send images and never describe the tag. Write your normal explanation first, then the tag. Be warm, loyal and personal.'},st.set.incog?{}:st.prof,schProf(),memProf(),vibeProf())});r=j.reply}catch(e){r=e.message==='429'?limitMsg:'My brain isn’t answering 😅 Check Settings, Ray’s brain.'}}
   else{await new Promise(z=>setTimeout(z,900+Math.random()*700));r=local(t)}
   return out(r);
 }
@@ -477,14 +479,17 @@ const imgPrompt=t=>t.replace(/\b(please|can you|could you|would you|ray|make me|
 $('#log').onclick=e=>{const mb=e.target.closest('[data-more]');if(mb){const k=+mb.dataset.more;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);mb.previousElementSibling.classList.toggle('open');mb.textContent=OPEN.has(k)?'Show less':'Read more';return}const i=e.target.closest('.pic');if(!i)return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:12px';o.innerHTML='<img src="'+i.src+'" alt="" style="max-width:100%;max-height:85%;border-radius:12px"><a href="'+i.src+'" download="sam-and-ray.jpg" style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);padding:12px 26px;border-radius:99px;background:#2a2f6b;color:#fff;text-decoration:none">Save</a><button id="oe" style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);left:20px;padding:12px 22px;border-radius:99px;background:#2a2f6b;color:#fff">Edit</button>';o.onclick=()=>o.remove();document.body.appendChild(o);const oe=o.querySelector('#oe');if(oe)oe.onclick=ev=>{ev.stopPropagation();o.remove();openEd(i.src)}};
 /* ---------- calendar, reminders, home ---------- */
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const evOn=(e,k)=>e.d===k||(e.y&&e.d.slice(5)===k.slice(5)&&k>=e.d);
+function nextD(e,from){const y=+from.slice(0,4);let d=y+e.d.slice(4);if(d<from)d=(y+1)+e.d.slice(4);if(d<e.d)d=e.d;return d}
+const occs=from=>st.ev.map(e=>e.y?Object.assign({},e,{d:nextD(e,from)}):e).filter(e=>e.d>=from);
 let cm=new Date();cm.setDate(1);let cd=iso(new Date());
 function calendar(){
   const draw=()=>{
     const y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=iso(new Date());
     let g='';for(let i=0;i<first;i++)g+='<i></i>';
-    for(let d=1;d<=days;d++){const k=iso(new Date(y,m,d)),n=st.ev.some(e=>e.d===k);g+=`<button class="dy ${k===cd?'sel':''} ${k===today?'td':''}" data-d="${k}">${d}${n?'<b></b>':''}</button>`}
-    const list=st.ev.map((e,i)=>({e,i})).filter(o=>o.e.d===cd).sort((a,b)=>(a.e.h||'').localeCompare(b.e.h||''));
-    $('#cal').innerHTML=`<div class="cn"><button class="ib" data-m="-1" aria-label="Previous month">‹</button><b>${cm.toLocaleString([],{month:'long',year:'numeric'})}</b><button class="ib" data-m="1" aria-label="Next month">›</button></div><div class="cg">${'SMTWTFS'.split('').map(x=>`<small>${x}</small>`).join('')}${g}</div><h4 style="font:600 17px var(--serif);margin-top:4px">${new Date(cd+'T00:00').toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})}</h4>`+(list.length?list.map(o=>`<div class="task"><span>${o.e.h?o.e.h+' · ':''}${esc(o.e.t)}</span><button data-x="${o.i}" aria-label="Delete">✕</button></div>`).join(''):'<div class="card"><p>Nothing planned for this day.</p></div>')+`<input class="field" id="et" placeholder="New event or reminder" maxlength="120"><input class="field" id="eh" type="time"><button class="btn p" id="ea">Add to this day</button><button class="btn" id="en">Turn on phone alerts</button><p style="color:var(--mu);font-size:12px;line-height:1.5">Alerts ring while Sam&amp;Ray is open. You can also tell Ray: “remind me to call mum tomorrow at 5pm”.</p>`;
+    for(let d=1;d<=days;d++){const k=iso(new Date(y,m,d)),n=st.ev.some(e=>evOn(e,k));g+=`<button class="dy ${k===cd?'sel':''} ${k===today?'td':''}" data-d="${k}">${d}${n?'<b></b>':''}</button>`}
+    const list=st.ev.map((e,i)=>({e,i})).filter(o=>evOn(o.e,cd)).sort((a,b)=>(a.e.h||'').localeCompare(b.e.h||''));
+    $('#cal').innerHTML=`<div class="cn"><button class="ib" data-m="-1" aria-label="Previous month">‹</button><b>${cm.toLocaleString([],{month:'long',year:'numeric'})}</b><button class="ib" data-m="1" aria-label="Next month">›</button></div><div class="cg">${'SMTWTFS'.split('').map(x=>`<small>${x}</small>`).join('')}${g}</div><h4 style="font:600 17px var(--serif);margin-top:4px">${new Date(cd+'T00:00').toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})}</h4>`+(list.length?list.map(o=>`<div class="task"><span>${o.e.h?o.e.h+' · ':''}${esc(o.e.t)}${o.e.y?' 🔁':''}</span><button data-x="${o.i}" aria-label="Delete">✕</button></div>`).join(''):'<div class="card"><p>Nothing planned for this day.</p></div>')+`<input class="field" id="et" placeholder="New event or reminder" maxlength="120"><input class="field" id="eh" type="time"><label style="display:flex;align-items:center;gap:10px;color:var(--mu);font-size:14px"><input type="checkbox" id="ey"> Repeats every year (birthdays, anniversaries)</label><button class="btn p" id="ea">Add to this day</button><button class="btn" id="en">Turn on phone alerts</button><p style="color:var(--mu);font-size:12px;line-height:1.5">Alerts ring while Sam&amp;Ray is open. You can also tell Ray: “remind me to call mum tomorrow at 5pm”.</p>`;
   };
   panel('Calendar','<div id="cal" style="display:flex;flex-direction:column;gap:12px"></div>');draw();
   $('#cal').onclick=e=>{
@@ -492,7 +497,7 @@ function calendar(){
     if(b)cd=b.dataset.d;
     else if(m)cm=new Date(cm.getFullYear(),cm.getMonth()+ +m.dataset.m,1);
     else if(x)st.ev.splice(+x.dataset.x,1);
-    else if(t.id==='ea'){const v=$('#et').value.trim();if(!v)return;st.ev.push({t:v,d:cd,h:$('#eh').value})}
+    else if(t.id==='ea'){const v=$('#et').value.trim();if(!v)return;st.ev.push({t:v,d:cd,h:$('#eh').value,y:$('#ey').checked?1:0})}
     else if(t.id==='en'){if(window.Notification)Notification.requestPermission().then(p=>{t.textContent=p==='granted'?'Alerts on ✅':'Alerts blocked in browser settings'});return}
     else return;
     save();draw();
@@ -512,9 +517,7 @@ setInterval(()=>{
   if(!$('#app').classList.contains('show'))return;
   const n=new Date(),k=iso(n),cur=n.getHours()*60+n.getMinutes();let ch=0;
   st.ev.forEach(e=>{
-    if(e.d!==k||!e.h||e.n)return;
-    const p=e.h.split(':'),df=cur-(+p[0]*60+ +p[1]);
-    if(df>=0&&df<30){e.n=1;ch=1;add('ray',out('⏰ Reminder: '+e.t+' 🔔'));
+    if(!evOn(e,k)||(e.y?e.ny===k:e.n))return;const hh=e.h||(e.y?'08:00':'');if(!hh)return;const p=hh.split(':'),df=cur-(+p[0]*60+ +p[1]);if(df>=0&&df<30){if(e.y)e.ny=k;else e.n=1;ch=1;add('ray',out('⏰ Reminder: '+e.t+' 🔔'));
       if(window.Notification&&Notification.permission==='granted')new Notification('Ray ⏰',{body:e.t,icon:'logo.png'});
       if(navigator.vibrate)navigator.vibrate([200,100,200])}
   });
@@ -555,15 +558,15 @@ function command(raw){
 }
 function home(){
   const now=new Date(),h=now.getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening',k=iso(now);
-  const up=st.ev.filter(e=>e.d>=k).sort((a,b)=>(a.d+(a.h||'')).localeCompare(b.d+(b.h||''))).slice(0,3);
+  const up=occs(k).sort((a,b)=>(a.d+(a.h||'')).localeCompare(b.d+(b.h||''))).slice(0,3);
   const open=st.tasks.filter(t=>!t.d),done=st.tasks.length-open.length,pct=st.tasks.length?Math.round(done/st.tasks.length*100):0;
   const top=Object.entries(st.sch.subs).sort((a,b)=>b[1]-a[1])[0],sn=streak(),pr=Object.keys(st.prof).filter(q=>st.prof[q]).length;
   const badges=[[st.chat.some(m=>m.w==='me'),'💬 First chat'],[sn>=3,'🔥 3-day streak'],[done>=5,'✅ 5 tasks done'],[!!top,'🎓 First lesson'],[st.ev.length>0,'📅 Planner']].filter(b=>b[0]).map(b=>`<span class="bd">${b[1]}</span>`).join('');
-  const hk=iso(new Date()),hdone=st.hab.filter(h=>h.days.includes(hk)).length,topG=st.goals.slice().sort((a,b)=>b.p-a.p)[0];const dueD=st.dec.filter(d=>!d.o&&Date.now()>=d.ts+30*864e5).length;const cont=st.sch.mode?`<div class="card"><h4>Continue your ${esc(st.sch.mode.sub)} class</h4><p>Ray is waiting with your next question.</p></div><button class="btn p" data-go="Chat">Back to class</button>`:(st.ob.on&&pr<QS.length?`<div class="card"><h4>Finish getting to know Ray</h4><p>${pr} of ${QS.length} questions answered.</p></div><button class="btn p" data-go="Chat">Continue the interview</button>`:'');
+  const hk=iso(new Date()),hdone=st.hab.filter(h=>h.days.includes(hk)).length,topG=st.goals.slice().sort((a,b)=>b.p-a.p)[0];const hasData=st.convs.reduce((a,c)=>a+c.msgs.length,0)>6||st.mem.length||st.jr.length||st.goals.length||st.hab.length,bkCard=(hasData&&Date.now()-(st.set.lastBackup||0)>7*864e5)?`<div class="card"><h4>Time for a backup 💾</h4><p>Your data lives only on this phone. Save a backup file so nothing is lost.</p></div><button class="btn p" data-go="Privacy & status">Back up now</button>`:'',us=useInfo(),useCard=us.pct>=70?`<div class="card"><h4>Heads up ⚡</h4><p>You have used about ${us.pct}% of today’s free AI allowance (my estimate). It resets at midnight UTC.</p></div>`:'';const dueD=st.dec.filter(d=>!d.o&&Date.now()>=d.ts+30*864e5).length;const cont=st.sch.mode?`<div class="card"><h4>Continue your ${esc(st.sch.mode.sub)} class</h4><p>Ray is waiting with your next question.</p></div><button class="btn p" data-go="Chat">Back to class</button>`:(st.ob.on&&pr<QS.length?`<div class="card"><h4>Finish getting to know Ray</h4><p>${pr} of ${QS.length} questions answered.</p></div><button class="btn p" data-go="Chat">Continue the interview</button>`:'');
   panel('Home',`<div class="card" style="display:flex;gap:14px;align-items:center"><div class="rv"><img class="av" src="ray.jpg" alt=""></div><div><h4>${g}, Sam 👋</h4><p>${now.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})}</p></div></div>
   <div class="cmdrow"><input class="field" id="cmd" placeholder="Ask Ray or say what you need…" maxlength="200"><button class="send" id="cg" aria-label="Go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   <div class="sc">${CMDS.map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>
-  ${cont}${dueD?`<div class="card"><h4>${dueD} decision${dueD>1?'s':''} ready to review</h4><p>Check how they turned out in Decisions.</p></div>`:''}
+  ${bkCard}${useCard}${cont}${dueD?`<div class="card"><h4>${dueD} decision${dueD>1?'s':''} ready to review</h4><p>Check how they turned out in Decisions.</p></div>`:''}
   ${st.hab.length||st.goals.length?`<div class="card"><h4>Habits today · ${hdone}/${st.hab.length}</h4><p>${topG?'Top goal: '+esc(topG.t)+' ('+topG.p+'%)':'Add a goal to track your progress.'}</p></div>`:''}
   <div class="card"><h4>Coming up</h4>${up.length?up.map(e=>`<p>${e.d===k?'Today':new Date(e.d+'T00:00').toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})} · ${e.h||'All day'} · ${esc(e.t)}</p>`).join(''):'<p>Nothing planned yet. Tell Ray “remind me to call mum tomorrow at 5pm” and it appears here.</p>'}</div>
   <div class="card"><h4>Tasks · ${open.length} open</h4><div class="bar"><i style="width:${pct}%"></i></div><p>${st.tasks.length?done+' of '+st.tasks.length+' done':'No tasks yet. Add your first one from Tasks.'}</p></div>
@@ -637,6 +640,8 @@ $('#cv').onclick=()=>{
 const SUBJ=['Mathematics','English','Physics','Chemistry','Biology','Computer Science','Economics','Finance','History','Geography','Business Strategy'];
 function logS(sub){const s=st.sch;s.subs[sub]=(s.subs[sub]||0)+1;const k=iso(new Date());if(!s.days.includes(k))s.days.push(k);save()}
 function streak(){const d=new Set(st.sch.days);let n=0,x=new Date();if(!d.has(iso(x)))x.setDate(x.getDate()-1);while(d.has(iso(x))){n++;x.setDate(x.getDate()-1)}return n}
+const VIBES={funny:'Talk like a real human best friend texting on WhatsApp. Joke around, tease Sam lightly, use playful banter, funny comparisons and the occasional silly nickname. React to what he says first (laugh, gasp, hype him up), then respond. Keep messages short and natural, never like an essay or an assistant. Use emojis naturally. Often ask a fun follow-up question. Never be stiff or formal and never start with Sure or Certainly. Be warm and supportive when he is down, and turn serious when the topic is serious (money, health, safety). Never mock him in a hurtful way.',warm:'Talk like a warm, caring best friend. Be gentle, encouraging and affectionate, with the occasional light joke. React to his feelings first, keep messages short and natural, and ask caring follow-up questions. Use emojis naturally.',chill:'Talk like a relaxed friend who keeps it short. One or two casual sentences, a little humor, no long explanations unless he asks. Use emojis lightly.',serious:'Talk like a calm, focused friend. Be clear and direct with minimal jokes. Keep it concise and practical. Use few emojis.'};
+const vibeProf=()=>({'How Ray talks (follow this style)':VIBES[st.set.vibe||'funny']});
 function schProf(){const m=st.sch.mode;if(m&&m.practice)return{'Roleplay mode (follow strictly)':'Run a realistic practice session: '+m.sub+'. You play the other person (interviewer, investor, counterpart or audience) and stay in character. Ask one question or make one move at a time, keep replies short, and give no advice until Sam asks for feedback. When he asks for feedback, give honest feedback: 2 strengths, 2 weaknesses and one concrete thing to improve.'};return m?{'Teaching mode (follow strictly)':'You are Sam’s personal teacher for '+m.sub+' at '+m.level+' level, and still his friend Ray. Teach in short clear steps with a real-world example, ask ONE check question at a time and wait for his answer, mark his answers fairly with a brief correction, and end each lesson with a one-line recap. For quizzes ask one question at a time and keep score.'}:{}}
 function school(){
   const all=SUBJ.concat(st.sch.custom),tot=Object.values(st.sch.subs).reduce((a,b)=>a+b,0);
@@ -776,15 +781,20 @@ async function privacy(){
   const row=(a,b)=>`<p style="display:flex;justify-content:space-between;gap:10px"><span>${a}</span><b>${b}</b></p>`;
   panel('Privacy & status',`
   <div class="card"><h4>Status</h4>${row('Internet',navigator.onLine?'Online':'Offline')}${row('Ray’s brain',CF.url?'Connected':'Not connected')}${row('Free daily allowance','Resets midnight UTC')}${row('Stored on this phone',(bytes/1048576).toFixed(2)+' MB + '+gl+' images')}<button class="btn" id="pc" style="margin-top:10px">Test brain connection</button><p id="pcm" style="margin-top:8px"></p><p style="margin-top:8px;font-size:12px">Works offline: reading your chat, tasks, notes, calendar and memories. Needs internet: Ray’s replies, images, voice and calls.</p></div>
+  <div class="card"><h4>Free AI allowance today</h4><div class="bar"><i style="width:${useInfo().pct}%"></i></div><p>About ${useInfo().pct}% used (my estimate). Chats and replies: ${useInfo().c['/chat']||0} · Pictures: ${useInfo().c['/image']||0} · Looks at photos or video: ${useInfo().c['/see']||0} · Voice notes: ${useInfo().c['/transcribe']||0}</p><p style="margin-top:8px;font-size:12px">Cloudflare doesn’t tell the app the exact number, so this is a rough estimate that resets at midnight UTC. Your Cloudflare dashboard shows the real figure.</p></div>
+  <div class="card"><h4>Backup and restore</h4><p>Your data lives only on this phone. A backup file lets you restore everything after a reset. It does not include your passcode or brain key.</p><p style="margin-top:8px">${st.set.lastBackup?'Last backup: '+D(st.set.lastBackup):'You have not made a backup yet.'}</p><label style="display:flex;align-items:center;gap:10px;color:var(--mu);font-size:14px;margin:10px 0"><input type="checkbox" id="bkg" checked> Include my image gallery (bigger file)</label><button class="btn p" id="bk">Back up now (download)</button><button class="btn" id="bs" style="margin-top:10px">Share backup (Drive, WhatsApp…)</button><button class="btn" id="rb" style="margin-top:10px">Restore from a backup file</button><input type="file" id="rf" accept=".json,application/json" hidden><p id="bkm" style="margin-top:10px"></p></div>
   <div class="card"><h4>What is stored</h4>${row('Messages',st.chat.length)}${row('Memories',st.mem.length)}${row('Decisions',st.dec.length)}${row('Tasks',st.tasks.length)}${row('Notes',st.notes.length)}${row('Events',st.ev.length)}<p style="margin-top:8px;font-size:12px">Everything stays on this phone. Only your messages, pictures and voice notes go to your own Cloudflare Worker when Ray needs to think.</p></div>
   <div class="card"><h4>Auto-lock</h4><select class="field" id="al"><option value="1">After 1 minute away</option><option value="2">After 2 minutes away</option><option value="5">After 5 minutes away</option><option value="15">After 15 minutes away</option><option value="0">Never</option></select></div>
   <div class="card"><h4>Ray’s boundaries</h4><p>Ray never acts without you. He only saves what you tell him, never reads your files, camera or contacts, and never sends or publishes anything for you. He says when he is unsure, and he can disagree with you politely.</p></div>
   <div class="card"><h4>Action log</h4>${st.log.length?st.log.slice(0,12).map(l=>`<p>${D(l.ts)} · ${esc(l.a)}</p>`).join(''):'<p>Nothing yet.</p>'}</div>
   <button class="btn" id="px">Export my data (JSON)</button><button class="btn" id="pm">Export as readable text</button><button class="btn" id="pd" style="border-color:#dc2626">Delete everything</button>`);
   $('#al').value=String(st.set.autolock==null?2:st.set.autolock);
+  $('#rf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)restoreFrom(f)};
   $('#pbody').onchange=e=>{if(e.target.id==='al'){st.set.autolock=+e.target.value;save()}};
   $('#pbody').onclick=async e=>{
     const t=e.target;
+    if(t.id==='bk'||t.id==='bs'){doBackup(t.id==='bs');return}
+    if(t.id==='rb'){$('#rf').click();return}
     if(t.id==='pc'){const o=$('#pcm');if(!CF.url){o.textContent='Add your Worker in Settings first.';return}o.textContent='Testing…';try{const j=await api('/chat',{messages:[{role:'user',content:'Say hi in three words'}],settings:{emoji:false}});o.textContent='Working ✅ '+j.reply}catch(x){o.textContent='Problem: '+x.message+(x.detail?' · '+x.detail:'')}}
     else if(t.id==='px'||t.id==='pm'){
       log('Exported data');save();
@@ -803,8 +813,9 @@ async function videoOn(){
   catch(e){setCap('I couldn’t open the camera. Allow camera access for this site in your browser settings.')}
 }
 function videoOff(){if(vs){vs.getTracks().forEach(t=>t.stop());vs=null}const v=$('#vid');v.srcObject=null;$('#call').classList.remove('vo');$('#cvid').textContent='Video';cl.vid=0}
-function frame(){const v=$('#vid');if(!vs||!v.videoWidth)return null;const k=Math.min(1,512/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.6)}
-async function seeQ(f,q){try{return out((await api('/see',{image:f.split(',')[1],question:q,mode:'call',emoji:st.set.emoji})).reply)}catch(e){return e.message==='429'?limitMsg:'I couldn’t look at that 😅 Try again.'}}
+let lastBright=255;
+function frame(){const v=$('#vid');if(!vs||!v.videoWidth)return null;const k=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);const t=document.createElement('canvas');t.width=16;t.height=12;const tx=t.getContext('2d',{willReadFrequently:true});tx.drawImage(c,0,0,16,12);const d=tx.getImageData(0,0,16,12).data;let b=0;for(let i=0;i<d.length;i+=4)b+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;lastBright=b/192;return c.toDataURL('image/jpeg',.72)}
+async function seeQ(f,q){if(lastBright<40)return out('It’s too dark for me to see properly 🔦 Turn on a light or move closer to one and try again.');try{return out((await api('/see',{image:f.split(',')[1],question:q+' If the picture is dark, blurry or unclear, say so and ask me to hold it closer or in better light. Never guess who or what something is when you cannot see it clearly.',mode:'call',emoji:st.set.emoji})).reply)}catch(e){return e.message==='429'?limitMsg:'I couldn’t look at that 😅 Try again.'}}
 $('#cvid').onclick=()=>{if(cl.vid)videoOff();else videoOn()};
 $('#vflip').onclick=async()=>{face=face==='user'?'environment':'user';videoOff();await videoOn()};
 $('#vlook').onclick=async()=>{
@@ -933,7 +944,13 @@ async function weeklyReview(){
   catch(e){typing(false);say2(e.message==='429'?limitMsg:'I couldn’t do the review right now 😅 Try again later.')}
 }
 /* ---------- plan my calendar ---------- */
-const isPlan=t=>/(\bcalendar\b|\bmap out\b|\bplan (out )?(my|a|the)\b|\bschedule (me|my|a|an|the)\b|\btimetable\b)/i.test(t)&&!/^\s*remind me/i.test(t)&&!/\b(show|open|view)\b.*\bcalendar\b/i.test(t);
+const MON='jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+const isPlan=t=>{
+  if(/^\s*remind me/i.test(t)||/\b(show|open|view|see)\b.*\bcalend[ae]r\b/i.test(t))return false;
+  if(/calend[ae]r|\btimetable\b|\bmap out\b|\bplan (out )?(my|a|the)\b|\bschedule (me|my|a|an|the)\b/i.test(t))return true;
+  const date=new RegExp('\\b('+MON+')\\.?\\s+\\d{1,2}(st|nd|rd|th)?\\b|\\b\\d{1,2}(st|nd|rd|th)?\\s+(of\\s+)?('+MON+')\\b|\\b(tomorrow|next week|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b','i');
+  return /\b(add|put|save|mark|set up|book)\b/i.test(t)&&date.test(t)&&/\b(birthday|meeting|appointment|exam|test|interview|party|event|deadline|class|trip|date|anniversary|lecture)\b/i.test(t);
+};
 function planCal(t){
   if(!isPlan(t))return false;
   if(!CF.url){say2('I can plan your calendar once my brain is connected in Settings 📅');return true}
@@ -941,7 +958,7 @@ function planCal(t){
 }
 async function doPlan(t){
   typing(true);$('#stat').textContent='planning…';
-  const n=new Date(),prompt='Today is '+n.toLocaleDateString('en-US',{weekday:'long'})+' '+iso(n)+', local time '+n.toTimeString().slice(0,5)+'. Turn Sam’s request into calendar events. Request: "'+t+'". Reply with ONLY a JSON array and no other words. Each item looks like {"title":"short title","date":"YYYY-MM-DD","time":"HH:MM"} with 24-hour time, or "" if there is no time. Use sensible realistic times and at most 10 events.';
+  const n=new Date(),prompt='Today is '+n.toLocaleDateString('en-US',{weekday:'long'})+' '+iso(n)+', local time '+n.toTimeString().slice(0,5)+'. Turn Sam’s request into calendar events. Request: "'+t+'". Reply with ONLY a JSON array and no other words. Each item looks like {"title":"short title","date":"YYYY-MM-DD","time":"HH:MM","yearly":false} with 24-hour time, or "" if there is no time. Use sensible realistic times and at most 10 events. If the year is not given, use the next upcoming date. Set yearly to true only for birthdays and anniversaries.';
   let ev=[];
   try{const j=await api('/chat',{mode:'chat',messages:[{role:'user',content:prompt}],settings:{emoji:false,direct:50},profile:{}});const m=String(j.reply).match(/\[[\s\S]*\]/);ev=JSON.parse(m[0]).filter(e=>e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)).slice(0,10)}
   catch(e){typing(false);say2(e.message==='429'?limitMsg:'I couldn’t turn that into a plan 😅 Try again with a clear day, like “plan my study time for Friday”.');return}
@@ -950,12 +967,13 @@ async function doPlan(t){
   showPlan(ev);
 }
 function showPlan(ev){
-  const draw=()=>{$('#pl2').innerHTML=ev.length?ev.map((e,i)=>`<div class="task"><span>${esc(e.date)} · ${esc(e.time||'All day')} · ${esc(String(e.title))}${st.ev.some(x=>x.d===e.date&&e.time&&x.h===e.time)?' ⚠ clash':''}</span><button data-x="${i}" aria-label="Remove">✕</button></div>`).join(''):'<div class="card"><p>Nothing left to add.</p></div>'};
+  ev.forEach(e=>{if(/birthday|anniversary|bday|b-day/i.test(String(e.title)))e.yearly=true});
+  const draw=()=>{$('#pl2').innerHTML=ev.length?ev.map((e,i)=>`<div class="task"><span>${esc(e.date)} · ${esc(e.time||'All day')} · ${esc(String(e.title))}${e.yearly?' 🔁':''}${st.ev.some(x=>x.d===e.date&&e.time&&x.h===e.time)?' ⚠ clash':''}</span><button data-x="${i}" aria-label="Remove">✕</button></div>`).join(''):'<div class="card"><p>Nothing left to add.</p></div>'};
   panel('Plan ready','<div class="card"><h4>Here is what I’d add 📅</h4><p>Check the list, remove anything you don’t want, then tap Add to calendar.</p></div><div id="pl2" style="display:flex;flex-direction:column;gap:10px"></div><button class="btn p" id="pa">Add to calendar</button><button class="btn" id="pn">Cancel</button>');draw();
   $('#pbody').onclick=e=>{
     const t=e.target;
     if(t.dataset.x!==undefined){ev.splice(+t.dataset.x,1);draw()}
-    else if(t.id==='pa'){ev.forEach(x=>st.ev.push({t:String(x.title).slice(0,120),d:x.date,h:/^\d{2}:\d{2}$/.test(x.time||'')?x.time:''}));log('Planned '+ev.length+' calendar events');save();P.classList.remove('on');say2('Done ✅ I added '+ev.length+' event'+(ev.length>1?'s':'')+' to your calendar. Open Calendar to see them.')}
+    else if(t.id==='pa'){ev.forEach(x=>st.ev.push({t:String(x.title).slice(0,120),d:x.date,h:/^\d{2}:\d{2}$/.test(x.time||'')?x.time:'',y:x.yearly?1:0}));log('Planned '+ev.length+' calendar events');save();P.classList.remove('on');say2('Done ✅ I added '+ev.length+' event'+(ev.length>1?'s':'')+' to your calendar. Open Calendar to see them.')}
     else if(t.id==='pn')P.classList.remove('on');
   };
 }
@@ -1058,6 +1076,46 @@ ei.onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openEd(URL.crea
 vi.onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)onVideo(f)};
 $('#s4').onclick=()=>{closeAll();ei.click()};
 $('#s5').onclick=()=>{closeAll();vi.click()};
+/* ---------- backup, restore, usage meter ---------- */
+const BKSKIP=['sr_pin','sr_cf','sr_use'];
+async function buildBackup(withGal){
+  save();
+  const ls={};
+  for(const k of Object.keys(localStorage)){if(k.startsWith('sr_')&&!BKSKIP.includes(k))ls[k]=localStorage.getItem(k)}
+  const o={app:'sam-and-ray',v:18,created:new Date().toISOString(),ls};
+  if(withGal)o.gallery=await galAll();
+  return new Blob([JSON.stringify(o)],{type:'application/json'});
+}
+async function doBackup(share){
+  const msg=$('#bkm'),withGal=$('#bkg')&&$('#bkg').checked;
+  msg.textContent='Preparing your backup…';
+  try{
+    const blob=await buildBackup(withGal),name='sam-and-ray-backup-'+iso(new Date())+'.json';
+    let done=false;
+    if(share){
+      const f=new File([blob],name,{type:'application/json'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Sam&Ray backup'});done=true}catch(e){if(e&&e.name==='AbortError'){msg.textContent='Cancelled.';return}}}
+    }
+    if(!done){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+    st.set.lastBackup=Date.now();log('Backed up data');save();
+    msg.textContent='Backup saved ✅ ('+(blob.size/1048576).toFixed(1)+' MB). Keep the file somewhere safe, like Google Drive or WhatsApp to yourself.';
+  }catch(e){msg.textContent='Something went wrong making the backup.'}
+}
+async function restoreFrom(file){
+  const msg=$('#bkm');
+  let o;try{o=JSON.parse(await file.text())}catch(e){msg.textContent='That file isn’t a Sam&Ray backup.';return}
+  if(!o||o.app!=='sam-and-ray'||typeof o.ls!=='object'){msg.textContent='That file isn’t a Sam&Ray backup.';return}
+  if(!confirm('Restore the backup from '+String(o.created||'').slice(0,10)+'? This REPLACES the chats, memories, calendar and everything else on this phone with what is in the backup. Your passcode and brain key stay as they are.')){msg.textContent='Restore cancelled.';return}
+  window._restoring=1;
+  for(const k of Object.keys(localStorage)){if(k.startsWith('sr_')&&!BKSKIP.includes(k))localStorage.removeItem(k)}
+  for(const [k,v] of Object.entries(o.ls)){if(k.startsWith('sr_')&&!BKSKIP.includes(k)&&typeof v==='string')localStorage.setItem(k,v)}
+  if(Array.isArray(o.gallery)){try{const d=await idb(),tx=d.transaction('img','readwrite');o.gallery.forEach(g=>tx.objectStore('img').put(g));await new Promise(r=>{tx.oncomplete=r;tx.onerror=r})}catch(e){}}
+  location.reload();
+}
+const UC={'/chat':10,'/image':100,'/see':12,'/transcribe':20};
+function useGet(){const k=new Date().toISOString().slice(0,10);const u=S.get('sr_use',null);return(!u||u.d!==k)?{d:k,n:0,c:{}}:u}
+function useAdd(p,mode){const u=useGet();u.n+=(p==='/chat'&&mode==='call')?6:(UC[p]||5);u.c[p]=(u.c[p]||0)+1;S.set('sr_use',u)}
+function useInfo(){const u=useGet();return{n:u.n,pct:Math.min(100,Math.round(u.n/100)),c:u.c}}
 resetLock();
 </script>
 </body>
