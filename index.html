@@ -200,6 +200,7 @@ button:active,.it:active{transform:scale(.97)}
 #rpv.on{display:block}#rpv b{display:block;color:var(--c);font-size:12px}#rpv button{position:absolute;right:10px;top:8px;color:var(--mu)}
 .qt{border-left:3px solid var(--c);background:rgba(0,0,0,.2);padding:6px 10px;border-radius:8px;margin-bottom:6px;font-size:13px;opacity:.92}.qt b{display:block;color:var(--c);font-size:12px}
 .row{touch-action:pan-y}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 90px);z-index:50;padding:12px 16px;border-radius:14px;background:#7f1d1d;color:#fff;font-size:14px;line-height:1.4}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -242,14 +243,14 @@ button:active,.it:active{transform:scale(.97)}
 <script>
 
 const $=s=>document.querySelector(s);
-const S={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const S={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const st={chat:S.get('sr_chat',[]),tasks:S.get('sr_tasks',[]),notes:S.get('sr_notes',[]),ev:S.get('sr_ev',[]),mem:S.get('sr_mem',[]),hab:S.get('sr_hab',[]),goals:S.get('sr_goals',[]),jr:S.get('sr_jr',[]),dec:S.get('sr_dec',[]),log:S.get('sr_log',[]),sch:Object.assign({subs:{},days:[],custom:[],lvl:{},mode:null},S.get('sr_sch',{})),prof:S.get('sr_prof',{}),ob:S.get('sr_ob',{i:0,on:1}),set:Object.assign({direct:50,accent:'#8b5cf6',listen:false,disagree:false,mood:'',emoji:true,sound:true},S.get('sr_set',{}))};
 let convs0=S.get('sr_convs',null);if(!convs0)convs0=[{id:1,title:'Chat',msgs:st.chat||[],ts:Date.now(),pin:0}];
 delete st.chat;st.convs=convs0;st.cid=S.get('sr_cid',convs0[0].id);
 const cur=()=>st.convs.find(c=>c.id===st.cid)||st.convs[0];
 Object.defineProperty(st,'chat',{get(){return cur().msgs},set(v){cur().msgs=v},enumerable:true,configurable:true});
-const save=()=>{if(window._restoring)return;if(JSON.stringify(st.convs).length>3.5e6){outer:for(const c of st.convs)for(const m of c.msgs){if(m.img||m.a){delete m.img;delete m.a;m.t=m.t||'(media removed to save space)';if(JSON.stringify(st.convs).length<3e6)break outer}}}S.set('sr_convs',st.convs.map(c=>c.id===st.cid&&st.set.incog?Object.assign({},c,{msgs:c.msgs.slice(0,st.inc0||0)}):c));S.set('sr_cid',st.cid);S.set('sr_tasks',st.tasks);S.set('sr_notes',st.notes);S.set('sr_ev',st.ev);S.set('sr_mem',st.mem);S.set('sr_dec',st.dec);S.set('sr_log',st.log);S.set('sr_hab',st.hab);S.set('sr_goals',st.goals);S.set('sr_jr',st.jr);S.set('sr_sch',st.sch);S.set('sr_prof',st.prof);S.set('sr_ob',st.ob);S.set('sr_set',st.set);chips()};
+const save=()=>{if(window._restoring)return;if(JSON.stringify(st.convs).length>3.5e6){outer:for(const c of st.convs)for(const m of c.msgs){if(m.img||m.a){delete m.img;delete m.a;m.t=m.t||'(media removed to save space)';if(JSON.stringify(st.convs).length<3e6)break outer}}}if(!S.set('sr_convs',st.convs.map(c=>c.id===st.cid&&st.set.incog?Object.assign({},c,{msgs:c.msgs.slice(0,st.inc0||0)}):c)))toast('⚠️ Phone storage is full, so your newest messages may not be saved. Open Privacy & status and make a backup.');S.set('sr_cid',st.cid);S.set('sr_tasks',st.tasks);S.set('sr_notes',st.notes);S.set('sr_ev',st.ev);S.set('sr_mem',st.mem);S.set('sr_dec',st.dec);S.set('sr_log',st.log);S.set('sr_hab',st.hab);S.set('sr_goals',st.goals);S.set('sr_jr',st.jr);S.set('sr_sch',st.sch);S.set('sr_prof',st.prof);S.set('sr_ob',st.ob);S.set('sr_set',st.set);chips()};
 
 /* ---------- lock ---------- */
 let pin='',first='',hashStored=S.get('sr_pin',null);
@@ -274,9 +275,9 @@ function lockNow(){if(cl.on)endCall();closeAll();$('#app').classList.remove('sho
 
 /* ---------- chat ---------- */
 const time=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
-function add(w,t,x){st.chat.push(Object.assign({w,t,ts:Date.now()},x));const c=cur();c.ts=Date.now();if(w==='me'&&t&&(c.title==='New chat'||c.title==='Chat'))c.title=t.replace(/\s+/g,' ').slice(0,34);save()}
-function bubble(m){return `<div class="row ${m.w}" data-ts="${m.ts}">${m.w==='ray'?'<img class="av" src="ray.jpg" alt="">':''}<div><div class="msg ${m.img&&!m.t?'pm':''}">${m.re?'<div class="qt"><b>'+(m.re.w==='me'?'You':'Ray')+'</b>'+esc(m.re.t)+'</div>':''}${m.img?`<img class="pic" src="${m.img}" alt="Your picture">`:''}${m.a?`<audio controls src="${m.a}"></audio>`:''}${bt(m)}</div><div class="t" ${m.w==='me'?'style="text-align:right"':''}>${time(m.ts)}</div></div></div>`}
-function renderAll(){const l=$('#log');l.innerHTML=st.chat.map(bubble).join('');const r=l.querySelectorAll('.row');if(r.length)r[r.length-1].classList.add('new');l.scrollTop=l.scrollHeight}
+function add(w,t,x){if(x&&(x.img||x.a)){const mid='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);MC[mid]={img:x.img,a:x.a};mediaPut(mid,MC[mid]);x=Object.assign({},x,{mid,ki:x.img?1:0,ka:x.a?1:0});delete x.img;delete x.a}st.chat.push(Object.assign({w,t,ts:Date.now()},x));const c=cur();c.ts=Date.now();if(w==='me'&&t&&(c.title==='New chat'||c.title==='Chat'))c.title=t.replace(/\s+/g,' ').slice(0,34);save()}
+function bubble(m){return `<div class="row ${m.w}" data-ts="${m.ts}">${m.w==='ray'?'<img class="av" src="ray.jpg" alt="">':''}<div><div class="msg ${(m.img||m.ki)&&!m.t?'pm':''}">${m.re?'<div class="qt"><b>'+(m.re.w==='me'?'You':'Ray')+'</b>'+esc(m.re.t)+'</div>':''}${m.img||m.ki?`<img class="pic" ${m.mid?'data-mid="'+m.mid+'"':''} src="${m.img||(MC[m.mid]&&MC[m.mid].img)||BLANK}" alt="Your picture">`:''}${m.a||m.ka?`<audio controls ${m.mid?'data-mid="'+m.mid+'"':''} src="${m.a||(MC[m.mid]&&MC[m.mid].a)||''}"></audio>`:''}${bt(m)}</div><div class="t" ${m.w==='me'?'style="text-align:right"':''}>${time(m.ts)}</div></div></div>`}
+function renderAll(){const l=$('#log');l.innerHTML=st.chat.map(bubble).join('');const r=l.querySelectorAll('.row');if(r.length)r[r.length-1].classList.add('new');hydrate();l.scrollTop=l.scrollHeight}
 function typing(on){const l=$('#log'),old=$('#ty');if(old)old.remove();setRay(on?'thinking':'idle');if(on){l.insertAdjacentHTML('beforeend','<div class="row ray typing" id="ty"><img class="av" src="ray.jpg" alt=""><div class="msg"><i></i><i></i><i></i></div></div>');l.scrollTop=l.scrollHeight}}
 $('#f').onsubmit=e=>{e.preventDefault();const t=$('#in').value.trim();if(!t)return;$('#in').value='';$('#in').style.height='auto';add('me',t,rp?{re:{w:rp.w,t:rp.t}}:undefined);clearRp();renderAll();if(!st.ob.on&&(quickEv(t)||quickMem(t)||readLink(t)||planCal(t)))return;if(st.ob.on&&!/\?\s*$/.test(t))obAnswer(t);else reply(t).then(()=>{const q=QS[st.ob.i];if(st.ob.on&&q)setTimeout(()=>say2('Back to my question 😄 '+q[1]),700)})};
 $('#in').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'};
@@ -674,7 +675,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._ip=e});
 if(window.visualViewport){const vf=()=>{const a=$('#app');if(!a.classList.contains('show'))return;a.style.top=visualViewport.offsetTop+'px';a.style.bottom='auto';a.style.height=visualViewport.height+'px';const l=$('#log');l.scrollTop=l.scrollHeight};visualViewport.addEventListener('resize',vf);visualViewport.addEventListener('scroll',vf)}
 /* ---------- images in explanations + creative studio ---------- */
-const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('sr',1);r.onupgradeneeded=()=>r.result.createObjectStore('img',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('sr',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('img'))d.createObjectStore('img',{keyPath:'id'});if(!d.objectStoreNames.contains('media'))d.createObjectStore('media',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 async function gal(data,prompt){const rec={id:Date.now()+Math.random().toString(36).slice(2,6),prompt,data,ts:Date.now()};if(st.set.incog)return rec;log('Created an image');try{const d=await idb();d.transaction('img','readwrite').objectStore('img').put(rec)}catch(e){}return rec}
 async function galAll(){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('img').objectStore('img').getAll();q.onsuccess=()=>res(q.result.sort((a,b)=>b.ts-a.ts));q.onerror=()=>res([])})}catch(e){return[]}}
 async function galDel(id){try{const d=await idb();d.transaction('img','readwrite').objectStore('img').delete(id)}catch(e){}}
@@ -783,7 +784,7 @@ async function privacy(){
   panel('Privacy & status',`
   <div class="card"><h4>Status</h4>${row('Internet',navigator.onLine?'Online':'Offline')}${row('Ray’s brain',CF.url?'Connected':'Not connected')}${row('Free daily allowance','Resets midnight UTC')}${row('Stored on this phone',(bytes/1048576).toFixed(2)+' MB + '+gl+' images')}<button class="btn" id="pc" style="margin-top:10px">Test brain connection</button><p id="pcm" style="margin-top:8px"></p><p style="margin-top:8px;font-size:12px">Works offline: reading your chat, tasks, notes, calendar and memories. Needs internet: Ray’s replies, images, voice and calls.</p></div>
   <div class="card"><h4>Free AI allowance today</h4><div class="bar"><i style="width:${useInfo().pct}%"></i></div><p>About ${useInfo().pct}% used (my estimate). Chats and replies: ${useInfo().c['/chat']||0} · Pictures: ${useInfo().c['/image']||0} · Looks at photos or video: ${useInfo().c['/see']||0} · Voice notes: ${useInfo().c['/transcribe']||0}</p><p style="margin-top:8px;font-size:12px">Cloudflare doesn’t tell the app the exact number, so this is a rough estimate that resets at midnight UTC. Your Cloudflare dashboard shows the real figure.</p>${(()=>{const l=S.get('sr_last',null);return l?`<p style="margin-top:8px;font-size:12px">Last error from Ray’s brain (${D(l.t)}): ${l.s} ${esc(l.m)}</p>`:''})()}</div>
-  <div class="card"><h4>Backup and restore</h4><p>Your data lives only on this phone. A backup file lets you restore everything after a reset. It does not include your passcode or brain key.</p><p style="margin-top:8px">${st.set.lastBackup?'Last backup: '+D(st.set.lastBackup):'You have not made a backup yet.'}</p><label style="display:flex;align-items:center;gap:10px;color:var(--mu);font-size:14px;margin:10px 0"><input type="checkbox" id="bkg" checked> Include my image gallery (bigger file)</label><button class="btn p" id="bk">Back up now (download)</button><button class="btn" id="bs" style="margin-top:10px">Share backup (Drive, WhatsApp…)</button><button class="btn" id="rb" style="margin-top:10px">Restore from a backup file</button><input type="file" id="rf" accept=".json,application/json" hidden><p id="bkm" style="margin-top:10px"></p></div>
+  <div class="card"><h4>Backup and restore</h4><p>Your data lives only on this phone. A backup file lets you restore everything after a reset. It does not include your passcode or brain key.</p><p style="margin-top:8px">${st.set.lastBackup?'Last backup: '+D(st.set.lastBackup):'You have not made a backup yet.'}</p><label style="display:flex;align-items:center;gap:10px;color:var(--mu);font-size:14px;margin:10px 0"><input type="checkbox" id="bkg" checked> Include my gallery and chat pictures (bigger file)</label><button class="btn p" id="bk">Back up now (download)</button><button class="btn" id="bs" style="margin-top:10px">Share backup (Drive, WhatsApp…)</button><button class="btn" id="rb" style="margin-top:10px">Restore from a backup file</button><input type="file" id="rf" accept=".json,application/json" hidden><p id="bkm" style="margin-top:10px"></p></div>
   <div class="card"><h4>What is stored</h4>${row('Messages',st.chat.length)}${row('Memories',st.mem.length)}${row('Decisions',st.dec.length)}${row('Tasks',st.tasks.length)}${row('Notes',st.notes.length)}${row('Events',st.ev.length)}<p style="margin-top:8px;font-size:12px">Everything stays on this phone. Only your messages, pictures and voice notes go to your own Cloudflare Worker when Ray needs to think.</p></div>
   <div class="card"><h4>Auto-lock</h4><select class="field" id="al"><option value="1">After 1 minute away</option><option value="2">After 2 minutes away</option><option value="5">After 5 minutes away</option><option value="15">After 15 minutes away</option><option value="0">Never</option></select></div>
   <div class="card"><h4>Ray’s boundaries</h4><p>Ray never acts without you. He only saves what you tell him, never reads your files, camera or contacts, and never sends or publishes anything for you. He says when he is unsure, and he can disagree with you politely.</p></div>
@@ -876,7 +877,7 @@ function newChat(){
   add('ray',out('Fresh chat 👋 What’s on your mind?'));renderAll();closeAll();P.classList.remove('on');
 }
 function openChat(id){endIncog();st.cid=id;st.sch.mode=null;save();renderAll();P.classList.remove('on')}
-function delChat(id){
+function delChat(id){for(const m of ((st.convs.find(c=>c.id===id)||{msgs:[]}).msgs))if(m.mid)mediaDel(m.mid);
   st.convs=st.convs.filter(c=>c.id!==id);
   if(!st.convs.length)st.convs.push({id:Date.now(),title:'New chat',msgs:[],ts:Date.now(),pin:0});
   if(st.cid===id)st.cid=st.convs[0].id;
@@ -894,7 +895,7 @@ function history(pinOnly){
     if(t.dataset.p){const c=find('p');c.pin=c.pin?0:1;save();draw()}
     else if(t.dataset.r){const c=find('r'),v=prompt('Rename chat',c.title);if(v&&v.trim()){c.title=v.trim().slice(0,40);save();draw()}}
     else if(t.dataset.d){if(confirm('Delete this chat? This cannot be undone.')){delChat(+t.dataset.d);draw()}}
-    else if(t.id==='da2'){if(confirm('Delete ALL chats?')){st.convs=[{id:Date.now(),title:'New chat',msgs:[],ts:Date.now(),pin:0}];st.cid=st.convs[0].id;save();renderAll();draw()}}
+    else if(t.id==='da2'){if(confirm('Delete ALL chats?')){mediaClear();st.convs=[{id:Date.now(),title:'New chat',msgs:[],ts:Date.now(),pin:0}];st.cid=st.convs[0].id;save();renderAll();draw()}}
     else if(g)openChat(+g.dataset.o);
   };
 }
@@ -981,7 +982,7 @@ function showPlan(ev){
 /* ---------- swipe to reply ---------- */
 let rp=null,sw0=null;
 function setRp(m){
-  rp={ts:m.ts,w:m.w,t:(m.t||(m.img?'📷 Photo':m.a?'🎙 Voice note':'')).slice(0,120)};
+  rp={ts:m.ts,w:m.w,t:(m.t||((m.img||m.ki)?'📷 Photo':(m.a||m.ka)?'🎙 Voice note':'')).slice(0,120)};
   const e=$('#rpv');e.innerHTML='<b>'+(m.w==='me'?'You':'Ray')+'</b>'+esc(rp.t)+'<button aria-label="Cancel reply">✕</button>';e.classList.add('on');
   $('#in').focus();if(navigator.vibrate)navigator.vibrate(12);
 }
@@ -1084,7 +1085,7 @@ async function buildBackup(withGal){
   const ls={};
   for(const k of Object.keys(localStorage)){if(k.startsWith('sr_')&&!BKSKIP.includes(k))ls[k]=localStorage.getItem(k)}
   const o={app:'sam-and-ray',v:18,created:new Date().toISOString(),ls};
-  if(withGal)o.gallery=await galAll();
+  if(withGal){o.gallery=await galAll();o.media=await mediaAll()}
   return new Blob([JSON.stringify(o)],{type:'application/json'});
 }
 async function doBackup(share){
@@ -1111,6 +1112,7 @@ async function restoreFrom(file){
   for(const k of Object.keys(localStorage)){if(k.startsWith('sr_')&&!BKSKIP.includes(k))localStorage.removeItem(k)}
   for(const [k,v] of Object.entries(o.ls)){if(k.startsWith('sr_')&&!BKSKIP.includes(k)&&typeof v==='string')localStorage.setItem(k,v)}
   if(Array.isArray(o.gallery)){try{const d=await idb(),tx=d.transaction('img','readwrite');o.gallery.forEach(g=>tx.objectStore('img').put(g));await new Promise(r=>{tx.oncomplete=r;tx.onerror=r})}catch(e){}}
+  if(Array.isArray(o.media)){try{const d=await idb(),tx=d.transaction('media','readwrite');o.media.forEach(g=>tx.objectStore('media').put(g));await new Promise(r=>{tx.oncomplete=r;tx.onerror=r})}catch(e){}}
   location.reload();
 }
 
@@ -1130,6 +1132,37 @@ const UC={'/chat':10,'/image':100,'/see':12,'/transcribe':20};
 function useGet(){const k=new Date().toISOString().slice(0,10);const u=S.get('sr_use',null);return(!u||u.d!==k)?{d:k,n:0,c:{}}:u}
 function useAdd(p,mode){const u=useGet();u.n+=(p==='/chat'&&mode==='call')?6:(UC[p]||5);u.c[p]=(u.c[p]||0)+1;S.set('sr_use',u)}
 function useInfo(){const u=useGet();return{n:u.n,pct:Math.min(100,Math.round(u.n/100)),c:u.c}}
+/* ---------- safe storage for chat media ---------- */
+const MC={},BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+function mediaPut(id,v){
+  if(st.set.incog)return Promise.resolve(true);
+  return idb().then(d=>new Promise(r=>{const tx=d.transaction('media','readwrite');tx.objectStore('media').put(Object.assign({id},v));tx.oncomplete=()=>r(true);tx.onerror=tx.onabort=()=>r(false)})).catch(()=>false);
+}
+async function mediaGet(id){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('media').objectStore('media').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function mediaAll(){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('media').objectStore('media').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}catch(e){return[]}}
+async function mediaDel(id){try{const d=await idb();d.transaction('media','readwrite').objectStore('media').delete(id)}catch(e){}}
+async function mediaClear(){try{const d=await idb();d.transaction('media','readwrite').objectStore('media').clear()}catch(e){}}
+function hydrate(){
+  document.querySelectorAll('[data-mid]').forEach(async el=>{
+    const id=el.dataset.mid;let m=MC[id];
+    if(!m){m=await mediaGet(id);if(m)MC[id]=m}
+    if(!m)return;
+    const u=el.tagName==='IMG'?m.img:m.a;
+    if(u&&el.getAttribute('src')!==u)el.src=u;
+  });
+}
+let _tt=0;
+function toast(m){const n=Date.now();if(n-_tt<8000)return;_tt=n;const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),6500)}
+(async()=>{
+  let moved=0;
+  for(const c of st.convs)for(const m of c.msgs){
+    if(m.img||m.a){
+      const mid='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v={img:m.img,a:m.a};
+      if(await mediaPut(mid,v)){MC[mid]=v;m.mid=mid;m.ki=m.img?1:0;m.ka=m.a?1:0;delete m.img;delete m.a;moved++}
+    }
+  }
+  if(moved){save();if($('#app').classList.contains('show'))renderAll()}
+})();
 resetLock();
 </script>
 </body>
